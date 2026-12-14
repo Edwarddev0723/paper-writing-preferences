@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "rules": {
+    "tone": {"value": "formal-concise", "basis": "explicit"},
+    "opening": {"value": "case-first", "basis": "example"},
+    "illustrations": {"value": "preserve", "basis": "explicit"}
+  }
+}

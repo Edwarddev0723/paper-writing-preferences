@@ -4,11 +4,30 @@
 import json
 import sys
 from collections import Counter, defaultdict
+from unicodedata import normalize
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 STRICT = "{http://purl.oclc.org/ooxml/wordprocessingml/main}"
+MATH = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+STRICT_MATH = "{http://purl.oclc.org/ooxml/officeDocument/math}"
+
+# Match entire labels only. Never emit a custom style identifier or name.
+STYLE_ROLES = {
+    alias: role
+    for role, aliases in {
+        "title": ("title", "標題", "标题"),
+        "subtitle": ("subtitle", "副標題", "副标题"),
+        "caption": ("caption", "標號", "題注", "題註", "题注", "圖說", "圖表標題"),
+        "bibliography": ("bibliography", "參考書目", "參考文獻", "参考文献"),
+    }.items()
+    for alias in aliases
+}
+for level in range(1, 10):
+    for prefix in ("heading", "標題", "标题"):
+        STYLE_ROLES[prefix + str(level)] = f"heading_{level}"
+
 # Never echo an unknown font declaration. It can contain arbitrary free text.
 FONTS = {s.casefold(): s for s in (
     "Times New Roman", "Arial", "Calibri", "Cambria", "Cambria Math", "Aptos",
@@ -38,7 +57,7 @@ def get(node, child, key="val"):
 
 
 def scale(value, unit):
-    if value and value.lstrip("-").isdecimal() and len(value) <= 8:
+    if value and len(value) <= 8 and (value[1:] if value.startswith("-") else value).isdecimal():
         return round(int(value) / unit, 3)
     return "unknown"
 
@@ -65,22 +84,48 @@ def style_reader(styles):
     return chain
 
 
-def category(styles, properties, table, blank):
+def role_for(value):
+    key = "".join(normalize("NFKC", value or "").casefold().split())
+    return STYLE_ROLES.get(key)
+
+
+def style_identity(styles):
+    for depth, style in enumerate(styles):
+        if style is None:
+            return None, "unknown", False
+        by_id = role_for(style.get(W + "styleId"))
+        by_name = role_for(get(style, "name"))
+        if by_id or by_name:
+            source = "styleId" if by_id else "name"
+            if depth:
+                source = "basedOn." + source
+            conflict = bool(by_id and by_name and by_id != by_name)
+            return by_id or by_name, source, conflict
+    return None, "unrecognized" if styles else "unset", False
+
+
+def outline_level(layers):
+    for source, prop in layers:
+        if source == "unknown":
+            return None, "unknown"
+        if prop is None or prop.find(W + "outlineLvl") is None:
+            continue
+        value = get(prop, "outlineLvl")
+        if value and len(value) == 1 and value in "0123456789":
+            return int(value), f"{value} ({source})"
+        return None, f"unknown ({source})"
+    return None, "unset"
+
+
+def category(role, outline, table, blank):
     if blank:
         return "blank"
     if table:
         return "table"
-    for style in styles:
-        if style is None:
-            break
-        key = style.get(W + "styleId", "").lower()
-        if key in ("title", "subtitle", "caption", "bibliography"):
-            return key
-        if key in ("heading" + str(i) for i in range(1, 10)):
-            return "heading_" + key[-1]
-    outline = next((get(p, "outlineLvl") for p in properties if get(p, "outlineLvl")), None)
-    if outline in tuple("012345678"):
-        return "heading_" + str(int(outline) + 1)
+    if role:
+        return role
+    if outline is not None and outline < 9:
+        return f"heading_{outline + 1}"
     return "body_or_other"
 
 
@@ -102,10 +147,14 @@ def spacing(layers):
         return "unknown"
     rule_source, rule = lookup(layers, "spacing", "lineRule")
     if rule is None:
+        if ("unknown", None) in layers:
+            return "unknown"
         rule_source, rule = "implicit", "auto"
     if rule not in ("auto", "exact", "atLeast"):
         return "unknown"
     value = scale(line, 240 if rule == "auto" else 20)
+    if value == "unknown":
+        return "unknown"
     unit = "x" if rule == "auto" else "pt"
     return f"{rule} {value}{unit} (line={source}, rule={rule_source})"
 
@@ -156,7 +205,17 @@ def summarize(body, styles):
                 any((t.text or "").strip() for t in r.findall(W + "t"))]
         ps = list(chain("paragraph", get(pp, "pStyle")))
         player = [("direct", pp), *inherited(ps, "pPr")]
-        group = groups[category(ps, [p for _, p in player], table, not runs)]
+        role, origin, conflict = style_identity(ps)
+        outline, label = outline_level(player)
+        group = groups[category(role, outline, table, not runs)]
+        group["style_identity"][f"{role} ({origin})" if role else origin] += 1
+        group["outline_lvl"][label] += 1
+        warnings = group["warnings"]
+        if conflict:
+            warnings["style_id_name_conflict"] += 1
+        if role and role.startswith("heading_") and outline is not None:
+            if role != f"heading_{outline + 1}":
+                warnings["heading_outline_mismatch"] += 1
         group["line_spacing"][spacing(player)] += 1
         for run in runs:
             rp = run.find(W + "rPr")
@@ -174,8 +233,17 @@ def summarize(body, styles):
     for group in groups.values():
         group["paragraphs"] = sum(group["line_spacing"].values())
         group["text_runs"] = sum(group["size_pt"].values())
-    return {"categories": groups, "sections_mm": sections,
-            "scope": "Main body. Line counts per paragraph. Font slots and sizes per nonblank text run. No theme, layout, table-style or numbering resolution."}
+    # Raw nodes include alternate representations. They are not rendered object counts.
+    objects = {"m:oMath": 0, "w:drawing": 0, "w:pict": 0}
+    tags = {MATH + "oMath": "m:oMath", STRICT_MATH + "oMath": "m:oMath",
+            W + "drawing": "w:drawing", W + "pict": "w:pict"}
+    for element in body.iter():
+        if element.tag in tags:
+            objects[tags[element.tag]] += 1
+    return {"categories": groups, "sections_mm": sections, "object_nodes": objects,
+            "scope": "Main body. Style, outline, warnings and spacing per paragraph. "
+                     "Font slots and sizes per nonblank text run. Raw object nodes only. "
+                     "No theme, layout, table-style, numbering or TOC resolution."}
 
 
 def main():
@@ -184,9 +252,12 @@ def main():
         return 2
     try:
         with ZipFile(sys.argv[1]) as archive:
-            body = read_part(archive, "word/document.xml").find(W + "body")
+            document = read_part(archive, "word/document.xml")
+            body = document.find(W + "body")
             styles = (read_part(archive, "word/styles.xml") if "word/styles.xml" in archive.namelist()
-                      else ET.Element("empty"))
+                      else ET.Element(W + "styles"))
+            if document.tag != W + "document" or body is None or styles.tag != W + "styles":
+                raise ValueError()
         report = summarize(body, styles)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0

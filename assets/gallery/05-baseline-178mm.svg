@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-Hant" width="178mm" height="50.80000mm" viewBox="0 0 504.56693 144" font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">基準與完整方法的輸入對照</title>
+  <desc id="description">假想室溫案例。兩組讀值的 x₃ 相同。完整方法另保留兩段溫差。兩種輸入皆交給邏輯斯迴歸，圖中未比較預測表現。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="divider">
+    <polyline points="252.28,8.00 252.28,104.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="baseline">
+    <text x="126.142" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(a) 基準　僅保留本次室溫</text>
+    <text x="60" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">讀值 x</text>
+    <text x="170.276" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">輸入 x₃</text>
+    <text x="10" y="57" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">例甲</text>
+    <text x="60" y="57" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(22, 23, 24)</text>
+    <polyline points="91.00,54.00 130.28,54.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="134.28,54.00 129.28,51.60 129.28,56.40" />
+    <rect x="137.276" y="43" width="66" height="22" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="170.276" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <text x="10" y="89" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">例乙</text>
+    <text x="60" y="89" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(26, 25, 24)</text>
+    <polyline points="91.00,86.00 130.28,86.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="134.28,86.00 129.28,83.60 129.28,88.40" />
+    <rect x="137.276" y="75" width="66" height="22" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="170.276" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <polyline points="208.28,54.00 212.28,54.00 212.28,86.00 208.28,86.00" fill="none" stroke="#455769" stroke-width="0.85" />
+    <text x="222.276" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">=</text>
+  </g>
+  <g id="full">
+    <text x="378.425" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">(b) 完整方法　加入兩段溫差</text>
+    <text x="312.283" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">讀值 x</text>
+    <text x="422.559" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">輸入 z</text>
+    <text x="262.283" y="57" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">例甲</text>
+    <text x="312.283" y="57" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(22, 23, 24)</text>
+    <polyline points="343.28,54.00 382.56,54.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="386.56,54.00 381.56,51.60 381.56,56.40" />
+    <rect x="389.559" y="43" width="66" height="22" rx="0" fill="#EDF5FD" stroke="#185A95" stroke-width="0.9" />
+    <text x="422.559" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">(24, +1, +1)</text>
+    <text x="262.283" y="89" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">例乙</text>
+    <text x="312.283" y="89" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(26, 25, 24)</text>
+    <polyline points="343.28,86.00 382.56,86.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="386.56,86.00 381.56,83.60 381.56,88.40" />
+    <rect x="389.559" y="75" width="66" height="22" rx="0" fill="#EDF5FD" stroke="#185A95" stroke-width="0.9" />
+    <text x="422.559" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">(24, −1, −1)</text>
+    <polyline points="460.56,54.00 464.56,54.00 464.56,86.00 460.56,86.00" fill="none" stroke="#455769" stroke-width="0.85" />
+    <text x="474.559" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">≠</text>
+  </g>
+  <g id="control">
+    <text x="252.283" y="133" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">兩種方法皆採邏輯斯迴歸。讀值與溫差單位為 °C。</text>
+  </g>
+</svg>

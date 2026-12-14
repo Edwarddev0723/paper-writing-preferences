@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-Hant" width="85mm" height="115.00556mm" viewBox="0 0 240.94488 326" font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">相同室溫下的兩種後續變化</title>
+  <desc id="description">假想室溫案例。兩例第三次均為 24 °C。第四次分別為 25 和 23 °C，僅供標註。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="divider">
+    <polyline points="8.00,152.00 232.94,152.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="series-1">
+    <text x="8" y="15" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(a) 例甲　室溫（°C）</text>
+    <text x="232.945" y="15" text-anchor="end" font-size="9" font-weight="700" fill="#92400E">升溫　y = 1</text>
+    <rect x="188.121" y="27" width="44.824" height="100" rx="0" fill="#FCF3EC" />
+    <polyline points="25.00,119.00 232.94,119.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="122" text-anchor="end" font-size="8" font-weight="400" fill="#455769">22</text>
+    <polyline points="25.00,77.00 232.94,77.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="80" text-anchor="end" font-size="8" font-weight="400" fill="#455769">24</text>
+    <polyline points="25.00,35.00 232.94,35.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="38" text-anchor="end" font-size="8" font-weight="400" fill="#455769">26</text>
+    <polyline points="34.00,119.00 95.65,98.00 157.30,77.00" fill="none" stroke="#202B38" stroke-width="1.4" />
+    <polyline points="157.30,77.00 218.94,56.00" fill="none" stroke="#92400E" stroke-width="1.2" stroke-dasharray="4 2" />
+    <circle cx="34" cy="119" r="3" fill="#202B38" />
+    <text x="34" y="111" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">22</text>
+    <text x="34" y="140" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁</text>
+    <circle cx="95.648" cy="98" r="3" fill="#202B38" />
+    <text x="95.648" y="90" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">23</text>
+    <text x="95.648" y="140" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂</text>
+    <circle cx="157.297" cy="77" r="3" fill="#202B38" />
+    <text x="157.297" y="69" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <text x="157.297" y="140" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃</text>
+    <path d="M214.94 56l4 -4 4 4 -4 4Z" fill="#FFFFFF" stroke="#92400E" stroke-width="1.4" />
+    <text x="218.945" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">25</text>
+    <text x="218.945" y="140" text-anchor="middle" font-size="9" font-weight="400" fill="#92400E">x₄</text>
+  </g>
+  <g id="series-2">
+    <text x="8" y="167" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(b) 例乙　室溫（°C）</text>
+    <text x="232.945" y="167" text-anchor="end" font-size="9" font-weight="700" fill="#92400E">未升溫　y = 0</text>
+    <rect x="188.121" y="179" width="44.824" height="100" rx="0" fill="#FCF3EC" />
+    <polyline points="25.00,271.00 232.94,271.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="274" text-anchor="end" font-size="8" font-weight="400" fill="#455769">22</text>
+    <polyline points="25.00,229.00 232.94,229.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="232" text-anchor="end" font-size="8" font-weight="400" fill="#455769">24</text>
+    <polyline points="25.00,187.00 232.94,187.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+    <text x="18" y="190" text-anchor="end" font-size="8" font-weight="400" fill="#455769">26</text>
+    <polyline points="34.00,187.00 95.65,208.00 157.30,229.00" fill="none" stroke="#202B38" stroke-width="1.4" />
+    <polyline points="157.30,229.00 218.94,250.00" fill="none" stroke="#92400E" stroke-width="1.2" stroke-dasharray="4 2" />
+    <circle cx="34" cy="187" r="3" fill="#202B38" />
+    <text x="34" y="202" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">26</text>
+    <text x="34" y="292" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁</text>
+    <circle cx="95.648" cy="208" r="3" fill="#202B38" />
+    <text x="95.648" y="223" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">25</text>
+    <text x="95.648" y="292" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂</text>
+    <circle cx="157.297" cy="229" r="3" fill="#202B38" />
+    <text x="157.297" y="244" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <text x="157.297" y="292" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃</text>
+    <path d="M214.94 250l4 -4 4 4 -4 4Z" fill="#FFFFFF" stroke="#92400E" stroke-width="1.4" />
+    <text x="218.945" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">23</text>
+    <text x="218.945" y="292" text-anchor="middle" font-size="9" font-weight="400" fill="#92400E">x₄</text>
+  </g>
+  <g id="legend">
+    <text x="120.472" y="318" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">前三次為輸入，空心菱形為事後觀測。</text>
+  </g>
+</svg>

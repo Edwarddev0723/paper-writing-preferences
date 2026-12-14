@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "palette_id": "temperature-v1",
+  "paper_id": "temperature-teaching-example",
+  "status": "frozen",
+  "description": "藍色標示差分與完整方法，棕色標示事後觀測與監督訊號，灰色為共同條件與基準。檔案採 JSON 語法，供 Python 標準庫直接讀取。",
+  "semantic": {
+    "canvas": "#FFFFFF",
+    "ink": "#202B38",
+    "muted": "#455769",
+    "stroke": "#C6D0D9",
+    "neutral": "#63778D",
+    "accent": "#185A95",
+    "warning": "#92400E",
+    "method_fill": "#EDF5FD",
+    "target_fill": "#FCF3EC"
+  },
+  "chart_roles": {
+    "ours": "#185A95",
+    "other_baselines": "#63778D",
+    "supervision": "#92400E"
+  }
+}

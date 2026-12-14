@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-Hant" width="178mm" height="69.14444mm" viewBox="0 0 504.56693 196" font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">訓練與推論的參數使用方式</title>
+  <desc id="description">假想室溫案例。訓練由 p 與 y 計算 L，只更新 w、b。推論固定 w、b，無須標註。實線為資料流，虛線為標註路徑。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="training">
+    <text x="10" y="16" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(a) 訓練</text>
+    <text x="494.567" y="16" text-anchor="end" font-size="9" font-weight="700" fill="#92400E">僅更新 w、b</text>
+    <text x="20" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">x</text>
+    <polyline points="30.00,50.00 98.71,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="102.71,50.00 97.71,47.60 97.71,52.40" />
+    <rect x="104.71" y="34" width="58" height="32" rx="3" fill="#EDF5FD" stroke="#185A95" stroke-width="1.2" />
+    <text x="133.71" y="49" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">差分與串接</text>
+    <text x="133.71" y="61" text-anchor="middle" font-size="8" font-weight="400" fill="#185A95">固定運算</text>
+    <polyline points="162.71,50.00 233.42,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="237.42,50.00 232.42,47.60 232.42,52.40" />
+    <text x="200.565" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">z</text>
+    <rect x="239.42" y="34" width="56" height="32" rx="3" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="267.42" y="49" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">邏輯斯迴歸</text>
+    <text x="267.42" y="61" text-anchor="middle" font-size="8" font-weight="400" fill="#202B38">w、b</text>
+    <polyline points="295.42,50.00 360.38,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="364.38,50.00 359.38,47.60 359.38,52.40" />
+    <text x="373.38" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">p</text>
+    <text x="474.567" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">損失 L</text>
+    <polyline points="382.38,50.00 446.57,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="450.57,50.00 445.57,47.60 445.57,52.40" />
+    <text x="474.567" y="82" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">標註 y</text>
+    <polyline points="474.57,73.00 474.57,63.00" fill="none" stroke="#92400E" stroke-width="1.2" stroke-dasharray="4 2" />
+    <polygon fill="#92400E" points="474.57,59.00 472.17,64.00 476.97,64.00" />
+    <polyline points="10.00,97.00 494.57,97.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="inference">
+    <text x="10" y="119" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(b) 推論</text>
+    <text x="494.567" y="119" text-anchor="end" font-size="9" font-weight="700" fill="#455769">固定已學得的 w、b</text>
+    <text x="20" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">x</text>
+    <polyline points="30.00,153.00 98.71,153.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="102.71,153.00 97.71,150.60 97.71,155.40" />
+    <rect x="104.71" y="137" width="58" height="32" rx="3" fill="#EDF5FD" stroke="#185A95" stroke-width="1.2" />
+    <text x="133.71" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">差分與串接</text>
+    <text x="133.71" y="164" text-anchor="middle" font-size="8" font-weight="400" fill="#185A95">固定運算</text>
+    <polyline points="162.71,153.00 233.42,153.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="237.42,153.00 232.42,150.60 232.42,155.40" />
+    <text x="200.565" y="147" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">z</text>
+    <rect x="239.42" y="137" width="56" height="32" rx="3" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="267.42" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">邏輯斯迴歸</text>
+    <text x="267.42" y="164" text-anchor="middle" font-size="8" font-weight="400" fill="#202B38">w、b</text>
+    <polyline points="295.42,153.00 360.38,153.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="364.38,153.00 359.38,150.60 359.38,155.40" />
+    <text x="373.38" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">p</text>
+  </g>
+  <g id="legend">
+    <text x="252.283" y="187" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">實線為資料流，虛線為標註路徑。</text>
+  </g>
+</svg>

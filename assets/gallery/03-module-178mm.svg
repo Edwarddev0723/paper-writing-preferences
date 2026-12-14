@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-Hant" width="178mm" height="54.68056mm" viewBox="0 0 504.56693 155" font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">差分模組 D 的相鄰相減</title>
+  <desc id="description">假想室溫案例。輸入前三次讀值 x，以後一次減去前一次，得到 d。兩例的溫差方向相反。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="divider">
+    <polyline points="252.28,8.00 252.28,147.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="differences-1">
+    <text x="126.142" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(a) 例甲　差分模組 D（°C）</text>
+    <rect x="12" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="36" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁ = 22</text>
+    <rect x="102.142" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="126.142" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂ = 23</text>
+    <rect x="192.283" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="216.283" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃ = 24</text>
+    <polyline points="36.00,53.00 67.68,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="71.07,75.00 68.11,70.31 65.56,74.38" />
+    <polyline points="126.14,53.00 94.46,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="91.07,75.00 96.58,74.38 94.03,70.31" />
+    <text x="81.071" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₁ = x₂ − x₁</text>
+    <text x="81.071" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">23 − 22 = +1</text>
+    <polyline points="126.14,53.00 157.82,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="161.21,75.00 158.25,70.31 155.70,74.38" />
+    <polyline points="216.28,53.00 184.60,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="181.21,75.00 186.72,74.38 184.17,70.31" />
+    <text x="171.213" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₂ = x₃ − x₂</text>
+    <text x="171.213" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">24 − 23 = +1</text>
+    <polyline points="81.07,112.00 81.07,119.00 171.21,119.00 171.21,112.00" fill="none" stroke="#185A95" stroke-width="0.85" />
+    <text x="126.142" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">d = (+1, +1)</text>
+  </g>
+  <g id="differences-2">
+    <text x="378.425" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(b) 例乙　差分模組 D（°C）</text>
+    <rect x="264.283" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="288.283" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁ = 26</text>
+    <rect x="354.425" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="378.425" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂ = 25</text>
+    <rect x="444.567" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="468.567" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃ = 24</text>
+    <polyline points="288.28,53.00 319.97,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="323.35,75.00 320.39,70.31 317.84,74.38" />
+    <polyline points="378.43,53.00 346.74,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="343.35,75.00 348.87,74.38 346.31,70.31" />
+    <text x="333.354" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₁ = x₂ − x₁</text>
+    <text x="333.354" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">25 − 26 = −1</text>
+    <polyline points="378.43,53.00 410.11,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="413.50,75.00 410.54,70.31 407.99,74.38" />
+    <polyline points="468.57,53.00 436.88,72.87" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="433.50,75.00 439.01,74.38 436.46,70.31" />
+    <text x="423.496" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₂ = x₃ − x₂</text>
+    <text x="423.496" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">24 − 25 = −1</text>
+    <polyline points="333.35,112.00 333.35,119.00 423.50,119.00 423.50,112.00" fill="none" stroke="#185A95" stroke-width="0.85" />
+    <text x="378.425" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">d = (−1, −1)</text>
+  </g>
+</svg>
