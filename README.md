@@ -1,63 +1,76 @@
-# Paper Writing Preferences
+**[繁體中文](README.zh-TW.md)** · [Install](#install) · [Demo](examples/from-notes.md) · [Figures](references/gallery.md) · [Pilot](evals/PILOT.md)
 
-[繁體中文](README.zh-TW.md) · [Figure gallery](references/gallery.md) · [Evaluation](evals/README.md) · [MIT](LICENSE)
+[![Paper Writing Preferences. Two temperature histories end at 24 °C. The revision describes their opposite trends and drops an unsupported claim about accuracy.](assets/social-preview.svg)](examples/from-notes.md)
 
-**Write a research paper that a reader can trace from the motivating example to the diagram, equation and evidence.** A Traditional Chinese writing skill for Codex, with editable SVG figures and local manuscript checks. The guides and examples are in Traditional Chinese. You can ask for prose in another language.
+**Paper Writing Preferences** is a Codex skill for writing research papers and theses in Traditional Chinese. Turn rough notes into a methods section with editable diagrams, equations and captions that use the same terms.
 
-![Two temperature histories with the same final input and different preceding changes](assets/gallery/01-pair-178mm.svg)
+[Full example →](examples/from-notes.md)　[Try one edit →](#try-it)
 
-### One edit that changes what a paper claims
+## What changed in the example?
 
-> **Before**　加入趨勢特徵後，模型就能更準確地預測升溫。
+> **Before**　Adding temperature differences improves forecast accuracy.
 >
-> **After**　兩組序列的末次室溫均為 24 °C。加入相鄰讀值的溫差後，兩組序列的輸入表示分別為 (24, +1, +1) 與 (24, −1, −1)。
+> **After**　Both series end at 24 °C. The first rose by 1 °C at each step, while the second fell by 1 °C at each step.
 
-The example establishes a difference in representation. Predictive accuracy still needs a matched evaluation. The same two cases carry through the [architecture, supervision and ablation figures](references/gallery.md).
+Both changes can be calculated from the [two synthetic records](examples/evidence/observations.csv). A claim about accuracy would require predictions and a matched comparison. In the diagram below, the model receives the last reading and the two changes. Can you trace all three numbers back to the first series?
+
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/gallery/02-overview-85mm.svg">
+  <img src="assets/gallery/02-overview-178mm.svg" width="100%" alt="The three readings 22, 23 and 24 split into the final value 24 and two changes of +1. Their concatenation is the model input.">
+</picture>
+
+[Single-column SVG](assets/gallery/02-overview-85mm.svg) · [Training vs. inference](assets/gallery/04-train-infer-178mm.svg) · [All eight diagrams in three widths](references/gallery.md)
+
+## Install
+
+**Release ZIP.** Under **Releases → v1.0.0**, download `paper-writing-preferences-v1.0.0.zip`. Extract the `paper-writing-preferences` folder into `~/.agents/skills/`. Check that `SKILL.md` sits directly inside that folder. The release contains the original skill, examples and checks. This page and the [full walkthrough](examples/from-notes.md) were added on `main` after the tag.
+
+**Git installation.** For the latest docs, copy the repository URL from **Code** when prompted. Run in Bash or Zsh on macOS or Linux. Private repositories require Git access. If the skill is already installed, update that checkout instead of installing twice.
+
+```sh
+(
+  printf 'Git clone URL: '
+  read -r REPO_URL
+  dest="$HOME/.agents/skills/paper-writing-preferences"
+  mkdir -p "$HOME/.agents/skills" &&
+    git clone -- "$REPO_URL" "$dest" &&
+    python3 -B "$dest/scripts/verify_release.py"
+)
+```
+
+Open a new Codex conversation and select `$paper-writing-preferences`. If it does not appear, check the [skill directory](https://developers.openai.com/codex/skills/) and restart Codex. The guides need no dependencies. The optional local checks use Python 3.9+ and its standard library.
 
 ## Try it
 
-1. Copy the repository's HTTPS or SSH clone URL from **Code**. In a terminal on macOS or Linux, replace the quoted placeholder below. Access to a private repository requires an authorized account.
-2. Install in **one** [Codex skills directory](https://developers.openai.com/codex/skills/). For an existing installation, update that checkout instead of adding another copy.
+Paste this into Codex. No manuscript is needed.
 
-```sh
-REPO_URL='<clone URL from Code>'
-mkdir -p "$HOME/.agents/skills"
-git clone "$REPO_URL" "$HOME/.agents/skills/paper-writing-preferences"
-cd "$HOME/.agents/skills/paper-writing-preferences"
-python3 -B scripts/verify_release.py
+```text
+$paper-writing-preferences 請改成一句正式的論文文字，保留判定條件。
+原稿「超過門檻我們才會保留，剛好等於門檻的還是拿掉。」
 ```
 
-3. Open a new Codex conversation, select `$paper-writing-preferences` and give it a concrete task. If the skill is missing, check its folder name and restart Codex.
+One valid revision is **「僅保留嚴格大於門檻的數值。」** A value exactly at the threshold is still excluded.
 
-> $paper-writing-preferences 把這句修成正式的臺灣繁中，只給一句。原稿「程式跑完後每一組看起來都比較好了。」資料僅有兩組耗時各自下降，未測準確率。
+| If you have… | Start here |
+| --- | --- |
+| Rough notes and a diagram | [Draft a section](examples/from-notes.md) using a concrete case, a diagram, a caption and a derivation |
+| A chapter that sounds conversational | [Revise the prose](references/tone.md) and [connect the sections](references/writing.md) |
+| A method sketch | [Draw the architecture](references/figures.md) and [align the detail view](references/worked-example.md) |
+| Claims, results and citations | [Check the comparison and its sources](references/evidence.md) |
+| A Word manuscript with locked figures | [Inspect styles and protected objects](references/format.md) |
+| Editorial feedback you want to reuse | [Set local preferences for one project](references/preferences.md) |
 
-A faithful response could read **「兩組的執行時間均較短。」** The skill should leave accuracy unstated.
+## Draw a new figure
 
-## Choose a task
+Attach a method paragraph and adapt this prompt.
 
-| Start with | Ask for | Guide |
-| --- | --- | --- |
-| A rough chapter | A concise argument, with the author's terms and boundaries intact | [Structure](references/writing.md) · [Voice](references/tone.md) |
-| A method sketch | An overview, a detail view, captions and the paragraphs on both sides of the figure | [Diagrams](references/figures.md) · [Worked examples](references/worked-example.md) |
-| Results and sources | A claim-by-claim check of what changed, under which comparison | [Evidence](references/evidence.md) |
-| An existing DOCX | Word settings, outline discrepancies and checks for changes to frozen objects | [Formatting](references/format.md) |
-| Confirmed editorial feedback | Project-specific preferences kept outside the repository | [Local profiles](references/preferences.md) |
+> $paper-writing-preferences Draw an editable 150 mm overview and an 85 mm detail of the merge. Keep input names consistent. Mark training-only signals and the parameters they update. Write a lead-in, a standalone caption and an explanation. Flag missing definitions outside the manuscript.
 
-![A shared example with a direct measurement and a derived change vector entering a model](assets/gallery/02-overview-178mm.svg)
-
-Each of the eight diagrams has an **85 mm**, **150 mm** and **178 mm** layout. The narrow versions reflow their content. Start with [the single-column version](assets/gallery/02-overview-85mm.svg) when space is tight.
-
-## From your method to a figure
-
-Attach a method paragraph and use a prompt like this one.
-
-> $paper-writing-preferences Draw an editable 150 mm overview and an 85 mm detail of the merge. Use one name for each input on both diagrams. Distinguish training-only supervision and update targets. Give each figure an introduction, a standalone caption and an explanation of the merge. List missing definitions outside the manuscript.
-
-For locked artwork, ask for a figure-to-text review only. The gallery command below regenerates a temperature example. It does not convert a manuscript into a diagram.
+If the artwork is final, ask for a figure-to-text review only. The gallery command below regenerates the teaching example.
 
 ## Local checks
 
-The helpers use Python 3.9+ and its standard library. Run these commands from the installed skill directory. Replace sample file names with your own paths. No Python is needed to read the writing guides.
+Run these from the skill directory. The first two commands use your own file paths. The last two use only the supplied examples.
 
 ```sh
 python3 scripts/inspect_docx.py manuscript.docx
@@ -66,10 +79,10 @@ python3 scripts/check_evidence.py examples/evidence/map.json
 python3 scripts/render_gallery.py --figure 02-overview --width 85 --output-dir "$HOME/paper-figure-examples"
 ```
 
-A clean structural check leaves meaning, citation support and final pagination for review. The tools do not export Word or certify a university template. See [privacy](SECURITY.md) before working with unpublished material.
+The helpers check selected structures and source locations locally. Review the meaning, citations and final page layout yourself. The tools do not export Word or certify a university template. Check [privacy guidance](SECURITY.md) before using any editor or model with unpublished work.
 
 ## How we test
 
-[50 original prompts](evals/cases.jsonl) cover ten writing and review situations. The paired workflow separates literal checks from reviewer judgments, tracks hard failures and reports ties. See the [pilot and its limitations](evals/PILOT.md). Improvements to prose need reader feedback as well as regression tests.
+The [50 writing prompts](evals/cases.jsonl) and [six longer exercises](evals/transfer.jsonl) are synthetic. Most paired comparisons in the [pilot](evals/PILOT.md) were ties. Human preference has yet to be measured. See the [evaluation protocol](evals/README.md) to run your own comparison.
 
-[Contribute a minimal example](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [Release checklist](RELEASE.md) · [Skill entry point](SKILL.md)
+[Contribute an example](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE) · [Release checklist](RELEASE.md) · [Skill entry point](SKILL.md)

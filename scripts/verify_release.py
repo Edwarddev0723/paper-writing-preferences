@@ -24,10 +24,10 @@ FILES = set(
 .gitignore CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.zh-TW.md
 RELEASE.md SECURITY.md SKILL.md agents/openai.yaml
 assets/gallery/paper-palette.yaml assets/profile.example.json
-assets/header-alignment.svg assets/overview-detail.svg
+assets/header-alignment.svg assets/overview-detail.svg assets/social-preview.svg
 evals/README.md evals/cases.jsonl evals/transfer.jsonl evals/PILOT.md
 examples/evidence/README.md examples/evidence/map.json
-examples/evidence/draft.md examples/evidence/observations.csv
+examples/evidence/draft.md examples/evidence/observations.csv examples/from-notes.md
 references/evidence.md references/figures.md references/format.md
 references/gallery.md references/preferences.md references/tone.md
 references/worked-example.md references/writing.md
@@ -71,7 +71,11 @@ def inspect(root):
         content = raw.decode("utf-8")
         require("\x00" not in content, f"Unexpected binary content: {name}")
         if name.endswith(".md"):
-            for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", content):
+            links = re.findall(r"\]\(([^)\s]+)\)", content)
+            links += re.findall(
+                r'<(?:img|source)\s[^>]*?\bsrc(?:set)?="([^"]+)"', content
+            )
+            for link in links:
                 if link.startswith(("https://", "#")):
                     continue
                 dest = (path.parent / link.partition("#")[0]).resolve()

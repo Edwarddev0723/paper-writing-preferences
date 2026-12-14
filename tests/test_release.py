@@ -34,6 +34,14 @@ class ReleaseTest(unittest.TestCase):
         file.write_text("[not in release](notes.txt)")
         with self.assertRaisesRegex(ValueError, "Unpackaged"):
             vr.inspect(self.base)
+        file.write_text(
+            '<picture><source media="(max-width: 560px)" srcset="missing.svg"></picture>'
+        )
+        with self.assertRaisesRegex(ValueError, "Unpackaged"):
+            vr.inspect(self.base)
+        file.write_text("[![sample](assets/social-preview.svg)](missing.md)")
+        with self.assertRaisesRegex(ValueError, "Unpackaged"):
+            vr.inspect(self.base)
         file.rename(self.base / "duplicate")
         file.symlink_to(self.base / "SKILL.md")
         with self.assertRaisesRegex(ValueError, "redirected"):

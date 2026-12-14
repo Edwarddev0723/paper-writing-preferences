@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a bilingual introduction, a social preview and a complete worked example on the default branch. The v1.0.0 archive remains unchanged.
+
 ## 1.0.0
 
 - Added project-specific local preferences and a concise writing pass for Traditional Chinese research papers.
