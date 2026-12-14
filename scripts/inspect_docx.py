@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Read-only summary of main-body DOCX formatting. No source strings are emitted."""
+
+import json
+import sys
+from collections import Counter, defaultdict
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+STRICT = "{http://purl.oclc.org/ooxml/wordprocessingml/main}"
+# Never echo an unknown font declaration. It can contain arbitrary free text.
+FONTS = {s.casefold(): s for s in (
+    "Times New Roman", "Arial", "Calibri", "Cambria", "Cambria Math", "Aptos",
+    "Helvetica", "Courier New", "Georgia", "Verdana", "Garamond", "Symbol",
+    "標楷體", "新細明體", "細明體", "微軟正黑體", "蘋方-繁", "華康標楷體",
+    "DFKai-SB", "PMingLiU", "MingLiU", "MingLiU_HKSCS", "Microsoft JhengHei",
+    "PingFang TC", "Heiti TC", "Songti TC", "Kaiti TC", "BiauKai", "SimSun",
+    "SimHei", "KaiTi", "Microsoft YaHei", "Noto Serif TC", "Noto Sans TC",
+    "Noto Serif CJK TC", "Noto Sans CJK TC", "Source Han Serif TC", "Source Han Sans TC",
+)}
+
+
+def read_part(archive, name):
+    if archive.getinfo(name).file_size > 64 * 1024 * 1024:
+        raise ValueError()
+    root = ET.fromstring(archive.read(name))
+    if root.tag.startswith(STRICT):
+        for node in root.iter():
+            node.tag = node.tag.replace(STRICT, W)
+            node.attrib = {k.replace(STRICT, W): v for k, v in node.items()}
+    return root
+
+
+def get(node, child, key="val"):
+    item = node.find(W + child) if node is not None else None
+    return item.get(W + key) if item is not None else None
+
+
+def scale(value, unit):
+    if value and value.lstrip("-").isdecimal() and len(value) <= 8:
+        return round(int(value) / unit, 3)
+    return "unknown"
+
+
+def style_reader(styles):
+    index, defaults = {}, {}
+    for style in styles.findall(W + "style"):
+        kind, sid = style.get(W + "type"), style.get(W + "styleId")
+        index[kind, sid] = style
+        if style.get(W + "default") in ("1", "true", "on"):
+            defaults[kind] = sid
+
+    def chain(kind, sid):
+        sid = sid or defaults.get(kind)
+        seen = set()
+        while sid:
+            if sid in seen or (kind, sid) not in index:
+                yield None  # Incomplete chain. Do not guess lower priority values.
+                break
+            seen.add(sid)
+            style = index[kind, sid]
+            yield style
+            sid = get(style, "basedOn")
+    return chain
+
+
+def category(styles, properties, table, blank):
+    if blank:
+        return "blank"
+    if table:
+        return "table"
+    for style in styles:
+        if style is None:
+            break
+        key = style.get(W + "styleId", "").lower()
+        if key in ("title", "subtitle", "caption", "bibliography"):
+            return key
+        if key in ("heading" + str(i) for i in range(1, 10)):
+            return "heading_" + key[-1]
+    outline = next((get(p, "outlineLvl") for p in properties if get(p, "outlineLvl")), None)
+    if outline in tuple("012345678"):
+        return "heading_" + str(int(outline) + 1)
+    return "body_or_other"
+
+
+def lookup(layers, tag, key="val", theme=None):
+    for source, prop in layers:
+        if source == "unknown":
+            break
+        if theme and get(prop, tag, theme):
+            return source, "theme_unresolved"
+        value = get(prop, tag, key)
+        if value is not None:
+            return source, value
+    return "unknown", None
+
+
+def spacing(layers):
+    source, line = lookup(layers, "spacing", "line")
+    if source == "unknown":
+        return "unknown"
+    rule_source, rule = lookup(layers, "spacing", "lineRule")
+    if rule is None:
+        rule_source, rule = "implicit", "auto"
+    if rule not in ("auto", "exact", "atLeast"):
+        return "unknown"
+    value = scale(line, 240 if rule == "auto" else 20)
+    unit = "x" if rule == "auto" else "pt"
+    return f"{rule} {value}{unit} (line={source}, rule={rule_source})"
+
+
+def section(node):
+    result = {k: scale(get(node, "pgSz", k), 1440 / 25.4) for k in ("w", "h")}
+    for key in ("top", "bottom", "left", "right", "header", "footer", "gutter"):
+        result[key] = scale(get(node, "pgMar", key), 1440 / 25.4)
+    return result
+
+
+def walk(node, table=False):
+    for child in node:
+        if child.tag in (W + "p", W + "sectPr"):
+            yield child, table
+        elif child.tag in (W + "tbl", W + "tr", W + "tc", W + "sdt", W + "sdtContent",
+                           W + "customXml", W + "ins", W + "moveTo", W + "hyperlink",
+                           W + "smartTag", W + "fldSimple", W + "r"):
+            if child.tag == W + "r":
+                yield child, table
+            else:
+                yield from walk(child, table or child.tag == W + "tbl")
+
+
+def summarize(body, styles):
+    chain = style_reader(styles)
+    base = styles.find(W + "docDefaults")
+    if base is None:
+        base = ET.Element("empty")
+
+    def inherited(nodes, tag):
+        for node in nodes:
+            yield ("style", node.find(W + tag)) if node is not None else ("unknown", None)
+        yield "default", base.find(W + tag + "Default/" + W + tag)
+
+    groups = defaultdict(lambda: defaultdict(Counter))
+    sections = []
+    for para, table in walk(body):
+        if para.tag == W + "sectPr":
+            sections.append(section(para))
+            continue
+        if para.tag != W + "p":
+            continue
+        pp = para.find(W + "pPr")
+        if pp is not None and pp.find(W + "sectPr") is not None:
+            sections.append(section(pp.find(W + "sectPr")))
+        runs = [r for r, _ in walk(para) if r.tag == W + "r" and
+                any((t.text or "").strip() for t in r.findall(W + "t"))]
+        ps = list(chain("paragraph", get(pp, "pStyle")))
+        player = [("direct", pp), *inherited(ps, "pPr")]
+        group = groups[category(ps, [p for _, p in player], table, not runs)]
+        group["line_spacing"][spacing(player)] += 1
+        for run in runs:
+            rp = run.find(W + "rPr")
+            cs = list(chain("character", get(rp, "rStyle")))
+            layers = [("direct", rp), *inherited(cs + ps, "rPr")]
+            source, size = lookup(layers, "sz")
+            group["size_pt"][f"{scale(size, 2)} ({source})"] += 1
+            for slot, theme in (("eastAsia", "eastAsiaTheme"), ("ascii", "asciiTheme"),
+                                ("hAnsi", "hAnsiTheme")):
+                source, font = lookup(layers, "rFonts", slot, theme)
+                label = "unknown" if font is None else FONTS.get(font.casefold(), "other")
+                if font == "theme_unresolved":
+                    label = "theme_unresolved"
+                group["font_" + slot][f"{label} ({source})"] += 1
+    for group in groups.values():
+        group["paragraphs"] = sum(group["line_spacing"].values())
+        group["text_runs"] = sum(group["size_pt"].values())
+    return {"categories": groups, "sections_mm": sections,
+            "scope": "Main body. Line counts per paragraph. Font slots and sizes per nonblank text run. No theme, layout, table-style or numbering resolution."}
+
+
+def main():
+    if len(sys.argv) != 2 or not sys.argv[1].lower().endswith(".docx"):
+        print(json.dumps({"error": "usage: python3 inspect_docx.py INPUT.docx"}))
+        return 2
+    try:
+        with ZipFile(sys.argv[1]) as archive:
+            body = read_part(archive, "word/document.xml").find(W + "body")
+            styles = (read_part(archive, "word/styles.xml") if "word/styles.xml" in archive.namelist()
+                      else ET.Element("empty"))
+        report = summarize(body, styles)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    except Exception:  # Never disclose parser diagnostics, paths or input strings.
+        print(json.dumps({"error": "unreadable_or_unsupported_docx"}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
