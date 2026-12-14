@@ -212,6 +212,15 @@ class InspectDocxTests(unittest.TestCase):
                         archive.writestr("word/document.xml", xml)
                 self.assertEqual(self.invoke(str(self.path), code=1), error)
 
+    def test_ambiguous_document_is_rejected(self):
+        with ZipFile(self.path, "w") as archive:
+            archive.writestr("word/document.xml", "<invalid/>")
+            with self.assertWarns(UserWarning):
+                archive.writestr("word/document.xml",
+                                 f'<w:document xmlns:w="{W}"><w:body/></w:document>')
+        self.assertEqual(self.invoke(str(self.path), code=1),
+                         {"error": "unreadable_or_unsupported_docx"})
+
     def test_malformed_styles_file_is_not_silently_skipped(self):
         for xml in (f"<{PRIVATE}>", f'<w:other xmlns:w="{W}"/>'):
             with self.subTest(xml=xml):

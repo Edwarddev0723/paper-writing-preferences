@@ -73,9 +73,9 @@ The model can compute $p$ as soon as the third reading arrives. The fourth readi
   <img src="../assets/en/04-train-infer-178mm.svg" width="100%" alt="Training uses the predicted probability and the label to compute the loss. At inference the model keeps its parameters fixed and returns the probability of a rise.">
 </picture>
 
-**Figure 2. Training and inference for predicting a rise in temperature.** (a) Training computes the loss $L$ from $p$ and the label $y$ and updates only $w$ and $b$. (b) Inference keeps the learned parameters fixed. Solid arrows show data flow. The dashed arrow carries the label.
+**Figure 2. Training and inference for predicting a rise in temperature.** Both stages use the first three readings $x$ to predict the probability $p$ of a rise. (a) During training, the label is $y=1$ if the fourth reading exceeds the third and $y=0$ otherwise. The loss $L$ depends on $p$ and $y$. Only $w$ and $b$ change. (b) Inference uses fixed parameters and requires no fourth reading. Solid arrows show data flow. The dashed arrow carries the label.
 
-If $x_4 > x_3$, the label is $y=1$. If the temperature stays the same or falls, $y=0$. The binary cross-entropy loss for one training example is
+The binary cross-entropy loss for one training example is
 
 $$
 L = -y\log p - (1-y)\log(1-p).
@@ -87,7 +87,7 @@ For example, when the fourth reading equals the third, the loss is $-\log(1-p)$.
 
 Recompute both pairs of changes from lines 2 and 3 of the [synthetic data](evidence/observations.csv). Entry `C-01` in the [evidence map](evidence/map.json) links those lines to line 3 of the [sample draft](evidence/draft.md). They support the claim that the two input vectors differ. The file contains no fourth readings, fitted parameters or predictions, so it cannot tell us which series has the higher predicted probability.
 
-To test whether the changes improve accuracy, train two models on the same data split. Give the baseline only the third reading and the full model all three features. Compare them on the same test cases with the same decision rule. This comparison has yet to be run.
+To test whether the earlier readings add predictive value, compare a model using only the third reading with one using all three features. Keep the split, fitting procedure, test cases and decision rule fixed. To isolate the representation, compare the three raw readings with the third reading and two changes. Both encode the same history. Neither comparison has been run.
 
 Run these checks from the repository root.
 

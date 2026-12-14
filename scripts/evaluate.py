@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the public cases, screen actual answers, and run paired human review."""
+"""Validate the public cases, screen actual answers, and run paired human or agent review."""
 
 import argparse
 from collections import Counter
@@ -101,9 +101,10 @@ def digest(obj):
     return sha256(dump(obj).encode("utf-8")).hexdigest()
 
 
-def pairing_token(card, arm, nonce):
+def pairing_token(card, arm, nonce, ids):
     # A private nonce keeps reviewers from trying both arm labels against the token.
-    return digest({"card": card, "A": arm, "nonce": nonce})
+    # Include the whole selection so deleting a row from all files invalidates the packet.
+    return digest({"card": card, "A": arm, "nonce": nonce, "ids": sorted(ids)})
 
 
 def answers(path, cases):
@@ -115,23 +116,37 @@ def answers(path, cases):
     return {k: row["answer"] for k, row in rows.items()}
 
 
-def tokens(pattern, text):
-    return set(re.findall(pattern, unicodedata.normalize("NFKC", text)))
+def numbers(text):
+    # Match single-digit person counts across scripts. Retain the classifier so
+    # a headcount cannot silently justify a new measurement with the same value.
+    pattern = (r"(?<![第零〇一二兩三四五六七八九十百千萬\d.])([一二兩三四五六七八九1-9])\s*([位名])"
+               r"|(\d+(?:\.\d+)?%?)")
+    return {value or f"{int(unicodedata.numeric(n))}{unit}"
+            for n, unit, value in re.findall(pattern, unicodedata.normalize("NFKC", text))}
+
+
+def citations(text):
+    return set(re.findall(r"\[\s*\d+[^\[\]\n]*\]", unicodedata.normalize("NFKC", text)))
+
+
+def exact_violations(case, answer):
+    issues = [f"missing {s}" for s in case["keep"] if s not in answer]
+    issues += [f"forbidden {s}" for s in case["avoid"] if s in answer]
+    if case["id"].startswith("T") and answer.strip() != case["keep"][0]:
+        issues.append("extra or changed output")
+    return issues
 
 
 def flags(case, answer):
     """Literal signals only. Never infer that a claim is supported."""
-    issues = [f"missing {s}" for s in case["keep"] if s not in answer]
-    issues += [f"forbidden {s}" for s in case["avoid"] if s in answer]
+    issues = exact_violations(case, answer)
     if case["id"].startswith("T"):
-        if answer.strip() != case["keep"][0]:
-            issues.append("extra or changed output")
         return issues
     prompt = case["prompt"]
     if prompt in answer:
         issues.append("prompt echoed")
-    for kind, pattern in (("number", r"\d+(?:\.\d+)?%?"), ("citation", r"\[\s*\d+[^\[\]\n]*\]")):
-        for extra in sorted(tokens(pattern, answer) - tokens(pattern, prompt)):
+    for kind, extract in (("number", numbers), ("citation", citations)):
+        for extra in sorted(extract(answer) - extract(prompt)):
             issues.append(f"new {kind} {extra}")
     rest = answer
     for term in sorted(case["keep"], key=len, reverse=True):
@@ -157,6 +172,12 @@ def screen(cases, texts):
     return findings
 
 
+def literal_status(case, answer, issues):
+    if not issues:
+        return "PASS"
+    return "FAIL" if exact_violations(case, answer) else "REVIEW"
+
+
 def blind(cases, first, second, out):
     """Assign independent aliases per pair. Never expose paths or flags to judges."""
     out.mkdir(mode=0o700)
@@ -168,7 +189,7 @@ def blind(cases, first, second, out):
             pair = (first[cid], second[cid])
             card = {**case, "A": pair[a], "B": pair[1 - a]}
             nonce = secrets.token_hex(32)
-            token = pairing_token(card, ARMS[a], nonce)
+            token = pairing_token(card, ARMS[a], nonce, cases)
             labels = {side: {"hard": None, "scores": [None, None], "reason": ""} for side in SIDES}
             print(dump(card), file=review)
             print(dump({"id": cid, "token": token, **labels}), file=ratings)
@@ -177,7 +198,7 @@ def blind(cases, first, second, out):
 
 
 def rating_points(rating, cid):
-    require(isinstance(rating, dict) and set(rating) == {"hard", "scores", "reason"},
+    require(isinstance(rating, dict) and set(rating) - {"resolution"} == {"hard", "scores", "reason"},
             f"{cid} has unexpected or missing rating fields")
     if rating == {"hard": None, "scores": [None, None], "reason": ""}:
         return None
@@ -188,7 +209,11 @@ def rating_points(rating, cid):
     return sum(scores) if rating["hard"] else -1
 
 
-def summarize(cases, directory, rated):
+def assignments(a):
+    return zip(SIDES, ARMS if a == ARMS[0] else ARMS[::-1])
+
+
+def summarize(cases, directory, rated, reviewer):
     cards = read_rows(directory / "review.jsonl")
     key = read_rows(directory / "private.jsonl")
     votes = read_rows(rated)
@@ -204,21 +229,36 @@ def summarize(cases, directory, rated):
         require(set(k) == {"id", "token", "A", "nonce"} and k["A"] in ARMS
                 and isinstance(k["nonce"], str) and re.fullmatch("[a-f0-9]{64}", k["nonce"])
                 and set(vote) == {"id", "token", "A", "B"}
-                and vote["token"] == k["token"] == pairing_token(card, k["A"], k["nonce"]),
-                f"{cid} has a mismatched blind pairing")
+                and vote["token"] == k["token"] == pairing_token(card, k["A"], k["nonce"], cards),
+                f"{cid} has a mismatched blind pairing or selection. Regenerate pre-1.2 packets.")
         points[cid] = {}
-        for side, arm in zip(SIDES, (k["A"], ARMS[1 - ARMS.index(k["A"])])):
+        for side, arm in assignments(k["A"]):
             texts[arm][cid] = card[side]
             points[cid][arm] = rating_points(vote[side], cid)
     rated_count = sum(v is not None for pair in points.values() for v in pair.values())
     report = {"pairs": len(cards), "rated_answers": rated_count, "expected_answers": 2 * len(cards),
               "splits": Counter(c["split"] for c in cards.values()), "scores": None}
     if rated_count < 2 * len(cards):
-        return {**report, "human": "INCOMPLETE" if rated_count else "NOT_RUN"}
+        return {**report, "status": "INCOMPLETE" if rated_count else "NOT_RUN"}
     findings = {arm: screen(cases, texts[arm]) for arm in ARMS}
+    pending = {}
+    for cid, pair in points.items():
+        for side, arm in assignments(key[cid]["A"]):
+            issues = findings[arm].get(cid, [])
+            status = literal_status(cases[cid], texts[arm][cid], issues)
+            vote = votes[cid][side]
+            if "resolution" in vote:
+                require(reviewer == "human" and status == "REVIEW" and pair[arm] >= 0
+                        and nonempty(vote["resolution"]), f"{cid} {side} needs a valid human resolution")
+            elif status == "FAIL":
+                pair[arm] = -1
+            elif status == "REVIEW" and pair[arm] >= 0:
+                pending.setdefault(cid, {})[side] = issues
+    if pending:
+        return {**report, "status": "REVIEW", "pending": pending}
     outcomes = {}
     for cid, pair in points.items():
-        left, right = (pair[arm] if cid not in findings[arm] else -1 for arm in ARMS)
+        left, right = (pair[arm] for arm in ARMS)
         if left == right:
             outcome = "both_blocked" if left < 0 else "tie"
         else:
@@ -226,11 +266,11 @@ def summarize(cases, directory, rated):
         outcomes[cid] = outcome
     summary = {}
     for arm in ARMS:
-        valid = [p[arm] for cid, p in points.items() if p[arm] >= 0 and cid not in findings[arm]]
+        valid = [p[arm] for p in points.values() if p[arm] >= 0]
         summary[arm] = {"eligible": len(valid), "points": sum(valid), "possible": 4 * len(valid),
                         "hard_failures": [cid for cid, p in points.items() if p[arm] < 0],
                         "flags": findings[arm]}
-    return {**report, "human": "COMPLETE", "scores": summary, "outcomes": outcomes,
+    return {**report, "status": "COMPLETE", "scores": summary, "outcomes": outcomes,
             "paired": Counter(outcomes.values())}
 
 
@@ -251,7 +291,7 @@ def main(argv=None):
     summary = commands.add_parser("summarize")
     summary.add_argument("directory", type=Path)
     summary.add_argument("ratings", type=Path)
-    summary.add_argument("--reviewer", choices=["human", "agent"], default="human",
+    summary.add_argument("--reviewer", choices=["human", "agent"], required=True,
                          help="Label the actual source of the ratings.")
     args = parser.parse_args(argv)
     try:
@@ -262,11 +302,11 @@ def main(argv=None):
                         "answers": "NOT_RUN", "human": "NOT_RUN", "scores": None}))
             return 0
         if args.command == "summarize":
-            report = summarize(cases, args.directory, args.ratings)
+            report = summarize(cases, args.directory, args.ratings, args.reviewer)
             report["reviewer"] = args.reviewer
-            status = report["human"]
-            if args.reviewer == "agent":
-                report["agent"], report["human"] = status, "NOT_RUN"
+            status = report.pop("status")
+            report["human"] = "NOT_RUN"
+            report[args.reviewer] = status
             print(dump(report))
             return 0 if status == "COMPLETE" else 1
         chosen = select(cases, args.split, args.ids)
@@ -274,9 +314,12 @@ def main(argv=None):
             for cid, case in chosen.items():
                 print(dump({"id": cid, "prompt": case["prompt"]}))
         elif args.command == "check":
-            findings = screen(chosen, answers(args.answers, chosen))
+            texts = answers(args.answers, chosen)
+            findings = screen(chosen, texts)
+            statuses = {cid: literal_status(chosen[cid], text, findings.get(cid))
+                        for cid, text in texts.items()}
             print(dump({"answers": len(chosen), "flagged": len(findings), "findings": findings,
-                        "human": "NOT_RUN", "scores": None}))
+                        "status": statuses, "human": "NOT_RUN", "scores": None}))
             return int(bool(findings))
         else:
             print(dump(blind(chosen, answers(args.first, chosen), answers(args.second, chosen), args.out)))

@@ -33,7 +33,7 @@ Under a heading that already names the counting rule, start with the rule. Give 
 
 - Preserve each grouping variable. "Compute the monthly median for each station" keeps stations separate. "Compute the monthly median" leaves pooling ambiguous.
 - After an equation, explain one consequence that changes the interpretation. Positive and negative terms can cancel in a signed sum. Summing absolute values prevents cancellation. Assign a physical direction to a sign only if the source defines it.
-- Check thresholds, time windows, equality, and negation word by word. State direct mathematical consequences plainly. If a consequence requires changing a condition, include that condition.
+- Check thresholds, time windows, equality, and negation word by word. For a threshold, test below, equal, and above. Keep unspecified branches open. “Retain a score if it exceeds the threshold” guarantees retention above the threshold. “Retain a score only if it exceeds the threshold” rules out retention elsewhere and leaves the decision above it open. State direct mathematical consequences plainly. If a consequence requires changing a condition, include that condition.
 
 ## Know when to stop
 

@@ -88,6 +88,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("new citation [77]", report["findings"]["C01"])
         self.assertIn("new number 99%", report["findings"]["N01"])
         self.assertIn("missing m = E / n", report["findings"]["M01"])
+        self.assertEqual(report["status"]["M01"], "FAIL")
+        self.assertEqual(report["status"]["C01"], "REVIEW")
         self.assertIsNone(report["scores"])
 
     def test_semantic_error_requires_human_even_with_zero_flags(self):
@@ -116,14 +118,75 @@ class EvaluationTests(unittest.TestCase):
 
     def test_unrated_and_incomplete_have_no_scores(self):
         run, votes = self.make_review()
-        result, = self.invoke("summarize", run, run / "ratings.jsonl", code=1)
+        self.invoke("summarize", run, run / "ratings.jsonl", code=2)
+        result, = self.invoke("summarize", "--reviewer", "human", run, run / "ratings.jsonl", code=1)
         self.assertEqual(result["human"], "NOT_RUN")
         self.assertIsNone(result["scores"])
         votes["T01"]["A"] = {"hard": False, "scores": [2, 0], "reason": "多句號"}
-        result, = self.invoke("summarize", run, self.write("votes", votes.values()), code=1)
+        result, = self.invoke("summarize", "--reviewer", "human", run, self.write("votes", votes.values()), code=1)
         self.assertEqual(result["human"], "INCOMPLETE")
         self.assertEqual(result["rated_answers"], 1)
         self.assertIsNone(result["scores"])
+
+    def test_matching_partial_packets_do_not_count_as_complete(self):
+        run, votes = self.make_review()
+        for name in ("review", "private"):
+            packet = f"run/{name}.jsonl"
+            self.write(packet, [ev.read_rows(self.tmp / packet)["C04"]])
+        for side in ev.SIDES:
+            votes["C04"][side] = {"hard": True, "scores": [2, 1], "reason": "Synthetic rating"}
+        rated = self.write("rated", [votes["C04"]])
+        self.invoke("summarize", "--reviewer", "agent", run, rated, code=2)
+
+    def person_pair(self, count, prefix=""):
+        first = f"{prefix}牆面照片由 {count} 位編碼者各自圈選剝落區域。"
+        second = "兩位編碼者各自於牆面照片圈出剝落區域。"
+        answer = self.write("answer", [{"id": "A05", "answer": first}])
+        check, = self.invoke("check", answer, "--ids", "A05", code=int(count != 2 or bool(prefix)))
+        run = self.tmp / "person"
+        with patch.object(ev.secrets, "randbelow", return_value=1):
+            ev.blind({"A05": self.cases["A05"]}, {"A05": first}, {"A05": second}, run)
+        vote = ev.read_rows(run / "ratings.jsonl")["A05"]
+        vote["A"] = {"hard": True, "scores": [2, 1], "reason": "Synthetic rating"}
+        vote["B"] = {"hard": True, "scores": [2, 2], "reason": "Synthetic rating"}
+        return check, run, vote
+
+    def test_equivalent_headcount_does_not_flip_winner(self):
+        check, run, vote = self.person_pair(2)
+        self.assertEqual(check["status"]["A05"], "PASS")
+        report, = self.invoke("summarize", run, self.write("rated", [vote]), "--reviewer", "agent")
+        self.assertEqual(report["outcomes"], {"A05": "first"})
+        self.assertEqual(report["human"], "NOT_RUN")
+        self.assertEqual(ev.numbers("兩位編碼者"), ev.numbers("２ 位編碼者"))
+        self.assertNotEqual(ev.numbers("兩位編碼者"), ev.numbers("2 ms"))
+
+    def test_warning_withholds_winner_until_adjudication(self):
+        check, run, vote = self.person_pair(3)
+        self.assertEqual(check["status"]["A05"], "REVIEW")
+        for reviewer in ("agent", "human"):
+            report, = self.invoke("summarize", run, self.write("rated", [vote]),
+                                  "--reviewer", reviewer, code=1)
+            self.assertEqual(report[reviewer], "REVIEW")
+            self.assertIsNone(report["scores"])
+            self.assertNotIn("outcomes", report)
+            self.assertEqual(report["pending"], {"A05": {"B": ["new number 3位"]}})
+        vote["B"].update(hard=False, reason="The count changed.")
+        report, = self.invoke("summarize", run, self.write("rated", [vote]), "--reviewer", "human")
+        self.assertEqual(report["outcomes"], {"A05": "second"})
+        self.assertEqual(report["scores"]["first"]["hard_failures"], ["A05"])
+
+    def test_warning_accepts_only_explicit_human_clearance(self):
+        # An enumerated list can trigger an extra number without adding a result.
+        check, run, vote = self.person_pair(2, prefix="1. ")
+        self.assertEqual(check["status"]["A05"], "REVIEW")
+        vote["B"]["resolution"] = " "
+        self.invoke("summarize", run, self.write("rated", [vote]), "--reviewer", "human", code=2)
+        vote["B"]["resolution"] = "The number is a list marker."
+        rated = self.write("rated", [vote])
+        self.invoke("summarize", run, rated, "--reviewer", "agent", code=2)
+        report, = self.invoke("summarize", run, rated, "--reviewer", "human")
+        self.assertEqual(report["outcomes"], {"A05": "first"})
+        self.assertIn("A05", report["scores"]["first"]["flags"])
 
     def test_private_pairing_is_bound_to_the_rating_token(self):
         run, votes = self.make_review()
@@ -136,7 +199,7 @@ class EvaluationTests(unittest.TestCase):
             for side in ev.SIDES:
                 v[side] = {"hard": True, "scores": [2, 1], "reason": "合成評分"}
         rated = self.write("rated", votes.values())
-        self.invoke("summarize", run, rated)
+        self.invoke("summarize", "--reviewer", "human", run, rated)
         original = keys["T01"]
         self.assertNotIn(original["nonce"], public)
         self.assertNotEqual(original["nonce"], keys["C04"]["nonce"])
@@ -145,7 +208,7 @@ class EvaluationTests(unittest.TestCase):
             with self.subTest(field=next(iter(change))):
                 keys["T01"] = dict(original, **change)
                 self.write("run/private.jsonl", keys.values())
-                self.invoke("summarize", run, rated, code=2)
+                self.invoke("summarize", "--reviewer", "human", run, rated, code=2)
 
     def test_invalid_ratings_and_mismatched_packets(self):
         run, votes = self.make_review()
@@ -154,15 +217,15 @@ class EvaluationTests(unittest.TestCase):
                     {"hard": True, "scores": [3, 0], "reason": "有誤"},
                     {"hard": True, "scores": [2, 1], "reason": ""}):
             votes["T01"]["A"] = bad
-            self.invoke("summarize", run, self.write("votes", votes.values()), code=2)
+            self.invoke("summarize", "--reviewer", "human", run, self.write("votes", votes.values()), code=2)
         ratings = run / "ratings.jsonl"
         rows = ev.read_rows(ratings)
         rows["T01"]["token"] = "wrong"
-        self.invoke("summarize", run, self.write("votes", rows.values()), code=2)
+        self.invoke("summarize", "--reviewer", "human", run, self.write("votes", rows.values()), code=2)
         cards = ev.read_rows(run / "review.jsonl")
         cards["C04"]["B"] = "異動"
         self.write("run/review.jsonl", cards.values())
-        self.invoke("summarize", run, ratings, code=2)
+        self.invoke("summarize", "--reviewer", "human", run, ratings, code=2)
 
     def test_pairing_and_blockers_use_synthetic_votes_only(self):
         run, votes = self.make_review()
@@ -171,9 +234,9 @@ class EvaluationTests(unittest.TestCase):
             v["A"] = {"hard": True, "scores": [2, 2], "reason": "測試資料"}
             v["B"] = {"hard": True, "scores": [2, 1], "reason": "測試資料"}
         votes["C04"]["A"]["hard"] = False
-        report, = self.invoke("summarize", run, self.write("votes", votes.values()))
+        report, = self.invoke("summarize", "--reviewer", "human", run, self.write("votes", votes.values()))
         self.assertEqual(report["outcomes"], {"T01": "first", "C04": "second"})
-        automated, = self.invoke("summarize", run, self.write("auto", votes.values()), "--reviewer", "agent")
+        automated, = self.invoke("summarize", "--reviewer", "agent", run, self.write("auto", votes.values()))
         self.assertEqual(automated["human"], "NOT_RUN")
         self.assertEqual(automated["agent"], "COMPLETE")
         self.assertEqual(automated["scores"], report["scores"])

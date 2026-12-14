@@ -76,6 +76,32 @@ class LocalTest(unittest.TestCase):
             self.edit("Stable 2", "Reliable 2")["protected_counts"]["anchors"], 0
         )
 
+    def test_numbered_metrics(self):
+        for before, after in [
+            ("P50 latency is 12 ms.", "P90 latency is 12 ms."),
+            ("AP50=0.6", "AP90=0.6"),
+            ("AP50=0.6", "AR50=0.6"),
+        ]:
+            with self.subTest(before=before, after=after):
+                self.assertIn("numbers", self.edit(before, after)["changes"])
+
+    def test_tex_nonbreaking_reference_space(self):
+        result = self.edit("Fig.~2 and Eq.~(3)", "Eq.~(2) and Fig.~3")
+        self.assertEqual(result["protected_counts"]["anchors"], 2)
+        self.assertEqual(set(result["changes"]), {"anchors"})
+
+    def test_balanced_image_links(self):
+        for path in ["down(a)", "down(a(b))", r"down\)", "<down)"]:
+            with self.subTest(path=path):
+                suffix = ">" if path.startswith("<") else ""
+                link = f"![panel]({path}-old.svg{suffix})"
+                original = r"\includegraphics[width=8cm]{plot}" + link
+                result = self.edit(original, original.replace("-old", "-new"))
+                self.assertEqual(result["protected_counts"]["figure_links"], 2)
+                self.assertEqual(set(result["changes"]), {"figure_links"})
+        with self.assertRaises(ValueError):
+            self.edit("![panel](missing(a)", "![panel](changed(a)")
+
     def test_number_or_operator(self):
         self.assertIn("numbers", self.edit("20%", "21%")["changes"])
         self.assertIn("operators", self.edit("v≥0", "v>0")["changes"])
@@ -93,6 +119,41 @@ class LocalTest(unittest.TestCase):
         self.assertIn("literal_1", self.edit("目標", "文字", keep=["目標"])["changes"])
         with self.assertRaises(ValueError):
             self.edit("原稿", "文字", keep=["未出現"])
+
+    def docx_edit(self, before, after):
+        paths = [self.root / "before.docx", self.root / "after.docx"]
+        for path, content in zip(paths, (before, after)):
+            with ZipFile(path, "w") as z:
+                z.writestr(
+                    "word/document.xml",
+                    f'<w:document xmlns:w="{cd.NS[1:-1]}" xmlns:m="{cd.M[1:-1]}">'
+                    f"<w:body><w:p>{content}</w:p></w:body></w:document>",
+                )
+        return cd.compare(*paths, format_only=True)
+
+    def test_docx_special_characters(self):
+        title = "<w:r><w:t>圖 3</w:t><w:noBreakHyphen/><w:t>1</w:t></w:r>"
+        removed = title.replace("<w:noBreakHyphen/>", "")
+        self.assertIn("body_text", self.docx_edit(title, removed)["changes"])
+        typed = "<w:r><w:t>圖 3\u20111</w:t></w:r>"
+        self.assertEqual(self.docx_edit(title, typed)["status"], "NO_DETECTED_CHANGE")
+        symbol = '<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r>'
+        changed = symbol.replace("F061", "F062")
+        self.assertIn("symbols", self.docx_edit(symbol, changed)["changes"])
+
+    def test_docx_inline_positions(self):
+        formula = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>"
+        diagram = "<w:r><w:drawing/></w:r>"
+        text = "<w:r><w:t>mean</w:t></w:r>"
+        for before, after in [
+            (text + formula, formula + text),
+            (diagram + formula, formula + diagram),
+        ]:
+            result = self.docx_edit(before, after)
+            self.assertEqual(set(result["changes"]), {"object_positions"})
+        split = "<w:r><w:t>me</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>an</w:t></w:r>"
+        result = self.docx_edit(text + formula, split + formula)
+        self.assertEqual(result["status"], "NO_DETECTED_CHANGE")
 
     def test_docx_protected_objects(self):
         files = []

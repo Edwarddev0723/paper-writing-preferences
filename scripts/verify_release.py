@@ -18,7 +18,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "paper-writing-preferences"
-VERSION = "Unreleased"
+VERSION = "1.2.0"
 FILES = set(
     """
 .gitignore CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.zh-TW.md
@@ -28,11 +28,11 @@ assets/en/header-alignment.svg assets/en/overview-detail.svg
 assets/gallery/labels.zh-TW.json
 assets/gallery/paper-palette.yaml assets/profile.example.json
 assets/header-alignment.svg assets/overview-detail.svg assets/social-preview.svg
-evals/README.md evals/cases.jsonl evals/transfer.jsonl evals/PILOT.md
+evals/README.md evals/chapter.md evals/cases.jsonl evals/transfer.jsonl evals/PILOT.md
 examples/evidence/README.md examples/evidence/map.json
 examples/evidence/draft.md examples/evidence/observations.csv examples/from-notes.md
 examples/zh-TW/edits.md examples/zh-TW/from-notes.md
-references/evidence.md references/figures.md references/format.md
+references/chapter-review.md references/evidence.md references/figures.md references/format.md
 references/gallery.md references/preferences.md references/tone.md
 references/worked-example.md references/writing.md
 scripts/check_draft.py scripts/check_evidence.py scripts/evaluate.py
@@ -105,6 +105,13 @@ def inspect(root):
                 f"Unexpected SVG content: {name}",
             )
         bundle[name] = raw
+    # Check links against the same version used for packaging, including both languages.
+    if VERSION != "Unreleased":
+        base = f"https://github.com/Edwarddev0723/{NAME}/releases/download/v{VERSION}/"
+        for readme in ("README.md", "README.zh-TW.md"):
+            for asset in (f"{NAME}-v{VERSION}.zip", "SHA256SUMS"):
+                require(f"]({base}{asset})".encode() in bundle[readme],
+                        f"Missing stable download in {readme}: {asset}")
     front = bundle["SKILL.md"].decode().split("---\n", 2)
     require(
         len(front) == 3
@@ -115,7 +122,7 @@ def inspect(root):
     require(b"$" + NAME.encode() in bundle["agents/openai.yaml"], "Invalid prompt")
     require(bundle["LICENSE"].startswith(b"MIT License"), "Check license")
     require(
-        ("## " + VERSION + "\n").encode() in bundle["CHANGELOG.md"], "Version mismatch"
+        bundle["CHANGELOG.md"].split(b"\n## ", 1)[-1].startswith((VERSION + "\n").encode()), "Version mismatch"
     )
     require(
         hashlib.sha256(bundle["evals/transfer.jsonl"]).hexdigest().encode()

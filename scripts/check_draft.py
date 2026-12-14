@@ -27,13 +27,23 @@ MATH = re.compile(
     re.S,
 )
 TOKENS = {
-    "numbers": r"(?<![A-Za-z])(?:[+-]|−)?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?:\\?%|％)?",
+    "numbers": r"(?<![A-Za-z])(?:[A-Za-z]+(?=\d)|[+-]|−)?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?:\\?%|％)?",
     "citations": r"\\[A-Za-z]*cite\w*\*?(?:\[[^\]]*\])*\{[^{}]+\}|\[\d+(?:[ ,–\-，]+\d+)*\]",
     "anchors": r"\\(?:label|(?:eq|auto|c|C|page)?ref)\{[^{}]+\}"
     r"|(?:圖|表|公式|式|(?i:\b(?:fig(?:ure)?|table|eq(?:uation)?)\b\.?))"
-    r"\s*[（(]?\d+(?:[-.－–]\d+)*",
-    "figure_links": r"\\includegraphics\*?(?:\[[^\]]*\])?\{[^{}]+\}|!\[[^\]]*\]\([^)]+\)",
+    r"[\s~]*[（(]?\d+(?:[-.－–\u2011]\d+)*",
     "operators": r"<=|>=|!=|==|[≥≤≠<>＝=±]",
+}
+FIGURE = re.compile(
+    r"\\includegraphics\*?(?:\[[^\]]*\])?\{[^{}]+\}|!\[(?:\\.|[^\]\\])*\]\("
+)
+ANGLE_PATH = re.compile(r"\s*<(?:\\.|[^>\\\n])*>")
+OBJECTS = {
+    "native_math": {M + "oMath"},
+    "symbols": {NS + "sym"},
+    "drawings": {NS + "drawing", NS + "pict", NS + "object"},
+    "fields": {NS + "instrText", NS + "fldSimple"},
+    "tables": {NS + "tbl"},
 }
 
 
@@ -41,7 +51,72 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def docx(path):
+def figure_links(text):
+    """Preserve inline image paths, including nested or escaped parentheses."""
+    pos = 0
+    while match := FIGURE.search(text, pos):
+        pos = match.end()
+        if text[match.start()] == "!":
+            # Angle-delimited destinations can contain literal parentheses.
+            angle = ANGLE_PATH.match(text, pos)
+            if angle:
+                pos = angle.end()
+            depth = 1
+            while pos < len(text) and depth:
+                char = text[pos]
+                pos += 1
+                if char == "\\":
+                    pos += 1
+                elif char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+            if depth:
+                raise ValueError("unbalanced image destination")
+        yield text[match.start() : pos]
+
+
+def body_text(body, positions):
+    # Count text offsets, not runs. Changing a font can split one run into two.
+    objects = set().union(*OBJECTS.values())
+    separators = {
+        NS + "tab": "\t",
+        NS + "ptab": "\t",
+        NS + "br": "\n",
+        NS + "cr": "\n",
+        NS + "noBreakHyphen": "\u2011",
+    }
+    chunks = []
+    offset = 0
+    seen_paragraph = False
+
+    def visit(node, parent):
+        nonlocal offset, seen_paragraph
+        if positions is not None and node.tag in objects:
+            positions.append((offset, node.tag))
+        if node.tag == NS + "p":
+            if seen_paragraph:
+                chunks.append("\n")
+                offset += 1
+            seen_paragraph = True
+        # Paragraph tab stops are formatting. Only run children add separators.
+        if parent == NS + "r":
+            value = (
+                (node.text or "")
+                if node.tag == NS + "t"
+                else separators.get(node.tag, "")
+            )
+            if value:
+                chunks.append(value)
+                offset += len(value)
+        for child in node:
+            visit(child, node.tag)
+
+    visit(body, None)
+    return "".join(chunks)
+
+
+def docx(path, format_only=False):
     protected = {}
     with ZipFile(path) as z:
         if sum(i.file_size for i in z.infolist()) > LIMIT or len(
@@ -52,7 +127,8 @@ def docx(path):
         root = ET.fromstring(xml)
         if root.tag.startswith(STRICT):
             raise ValueError("strict DOCX unsupported for frozen comparison")
-        if root.find(NS + "body") is None:
+        body = root.find(NS + "body")
+        if body is None:
             raise ValueError("no body")
         protected["embedded_media"] = sorted(
             (n, sha(z.read(n)))
@@ -64,38 +140,27 @@ def docx(path):
             if "word/_rels/document.xml.rels" in z.namelist()
             else []
         )
-    for key, tags in {
-        "native_math": {M + "oMath"},
-        "drawings": {NS + "drawing", NS + "pict", NS + "object"},
-        "fields": {NS + "instrText", NS + "fldSimple"},
-        "tables": {NS + "tbl"},
-    }.items():
+    for key, tags in OBJECTS.items():
         protected[key] = [sha(ET.tostring(e)) for e in root.iter() if e.tag in tags]
     protected["script_runs"] = [
         sha(ET.tostring(e))
         for e in root.iter(NS + "r")
         if e.find(NS + "rPr/" + NS + "vertAlign") is not None
     ]
-    # Only run children introduce separators. Paragraph tab stops are formatting.
-    separators = {NS + "tab": "\t", NS + "ptab": "\t", NS + "br": "\n", NS + "cr": "\n"}
-    paragraphs = [
-        "".join(
-            (node.text or "") if node.tag == NS + "t" else separators.get(node.tag, "")
-            for run in p.iter(NS + "r")
-            for node in run
-        )
-        for p in root.iter(NS + "p")
-    ]
-    return "\n".join(paragraphs), protected
+    positions = [] if format_only else None
+    text = body_text(body, positions)
+    if format_only:
+        protected["object_positions"] = positions
+    return text, protected
 
 
-def extract(path, keep=()):
+def extract(path, keep=(), format_only=False):
     path = Path(path)
     ext = path.suffix.lower()
     if ext not in TYPES or path.stat().st_size > LIMIT:
         raise ValueError("format")
     if ext == ".docx":
-        text, items = docx(path)
+        text, items = docx(path, format_only)
     else:
         text, items = path.read_text(encoding="utf-8-sig"), {}
     if not text.strip() and not any(items.values()):
@@ -103,6 +168,7 @@ def extract(path, keep=()):
     items["math"] = [sha(m.group().encode()) for m in MATH.finditer(text)]
     for key, pattern in TOKENS.items():
         items[key] = [m.group() for m in re.finditer(pattern, text)]
+    items["figure_links"] = list(figure_links(text))
     for i, term in enumerate(keep, 1):
         if not term:
             raise ValueError("empty literal")
@@ -113,8 +179,8 @@ def extract(path, keep=()):
 def compare(before, after, keep=(), format_only=False):
     if Path(before).suffix.lower() != Path(after).suffix.lower():
         raise ValueError("different document types")
-    first, a = extract(before, keep)
-    second, b = extract(after, keep)
+    first, a = extract(before, keep, format_only)
+    second, b = extract(after, keep, format_only)
     absent = [k for k in first if k.startswith("literal_") and not first[k]]
     if absent:
         raise ValueError("requested literal missing from original")

@@ -20,6 +20,7 @@ Help readers trace a claim from the research question through the method and its
 | --- | --- |
 | Revise a sentence or remove defensive language | [Editorial choices](references/tone.md) |
 | Write an abstract, introduction, related work, methods, results, or discussion | [Manuscript structure](references/writing.md) |
+| Review a chapter as a whole or trace contradictions between prose, figures and equations | [Chapter review](references/chapter-review.md) |
 | Design or review an architecture figure and its caption | [Figure design](references/figures.md) |
 | Choose a layout or trace a module through an equation | [Figure gallery](references/gallery.md) or [worked examples](references/worked-example.md) |
 | Check numbers, citations, comparisons, or consistency across chapters | [Claims and evidence](references/evidence.md) |
@@ -27,9 +28,9 @@ Help readers trace a claim from the research question through the method and its
 
 ## Write and check
 
-1. Read the heading and adjacent sentences. Start with the distinction the reader needs. To illustrate an abstract difference, hold one example fixed and change a single input. Keep a clear sentence intact. Give a one-sentence edit when that suffices.
+1. Read the heading and adjacent sentences. Start with the distinction the reader needs. To illustrate an abstract difference, hold one example fixed and change a single input. Preserve the direction of each rule. Test the boundary and leave unspecified cases open. Keep a clear sentence intact. Give a one-sentence edit when that suffices.
 2. Carry each module's output into the next operation. Use the same names and symbols in the diagram, caption, equation, and text. Identify inputs available at each stage, supervision, and the parameters updated. Distinguish the complete design from the part actually evaluated.
 3. State the unit, grouping, within-group calculation, and aggregation behind a comparison. Keep consequential conditions, costs, and counterexamples close to the claim. Separate deductions, observations, and proposed explanations. Marginal counts alone cannot identify individual transitions.
 4. Leave gaps visible to the author. Do not invent an actor, motive, implementation step, citation, figure number, statistical significance, or result. Write the supported portion and list only consequential unresolved details outside the manuscript.
 
-When a figure is in scope, read it independently and trace its inputs and operations back through the prose. When editing files, preserve the original and check protected objects. For a review, lead with the verdict and rank findings by impact. Give a page or section, the shortest identifying excerpt, the likely misreading, and a minimal replacement. Report only checks actually performed.
+When a figure is in scope, read it independently and trace its inputs and operations back through the prose. When editing files, preserve the original and check protected objects. For a review, lead with the verdict and rank findings by impact. Give a page or section and the consequence of each discrepancy. Offer replacement text only when the review scope permits it. Report only checks actually performed.

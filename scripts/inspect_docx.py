@@ -252,9 +252,12 @@ def main():
         return 2
     try:
         with ZipFile(sys.argv[1]) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)):
+                raise ValueError("duplicate package parts")
             document = read_part(archive, "word/document.xml")
             body = document.find(W + "body")
-            styles = (read_part(archive, "word/styles.xml") if "word/styles.xml" in archive.namelist()
+            styles = (read_part(archive, "word/styles.xml") if "word/styles.xml" in names
                       else ET.Element(W + "styles"))
             if document.tag != W + "document" or body is None or styles.tag != W + "styles":
                 raise ValueError()

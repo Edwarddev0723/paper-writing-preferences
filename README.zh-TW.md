@@ -9,7 +9,7 @@
 
 **Paper Writing Preferences** 是一套支援繁體中文與英文論文的 Codex Skill。從研究筆記起稿，讓讀者順著架構圖看懂方法，對照公式重算範例，再核對結論有哪些實驗支持。
 
-[Skill 指令](SKILL.md)與八份使用指南採用英文。除非你要求翻譯，修稿時會沿用原稿語言。繁中稿件採用臺灣學術用語，詳見[繁中改寫對照](examples/zh-TW/edits.md)。
+[Skill 指令](SKILL.md)與使用指南採用英文。除非你要求翻譯，修稿時會沿用原稿語言。繁中稿件採用臺灣學術用語，詳見[繁中改寫對照](examples/zh-TW/edits.md)。
 
 [看方法章示範 →](examples/zh-TW/from-notes.md)　[先試改一句 →](#試改一句)
 
@@ -30,9 +30,9 @@
 
 ## 安裝
 
-**安裝新版。** [下載 main 分支的 ZIP](https://github.com/Edwarddev0723/paper-writing-preferences/archive/refs/heads/main.zip)，解壓縮後將資料夾改名為 `paper-writing-preferences`，放入 `~/.agents/skills/`。確認資料夾內第一層有 `SKILL.md`。[v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0) 保留舊版繁中指令。
+**安裝穩定版。** [下載 v1.2.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/download/v1.2.0/paper-writing-preferences-v1.2.0.zip)，將檔案的 SHA-256 與 [SHA256SUMS](https://github.com/Edwarddev0723/paper-writing-preferences/releases/download/v1.2.0/SHA256SUMS) 比對。解壓縮後將其中的 `paper-writing-preferences` 資料夾放入 `~/.agents/skills/`，確認資料夾內第一層有 `SKILL.md`。
 
-**改用 Git 安裝。** 也可以在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
+**用 Git 追蹤 main 分支。** 如需持續更新，可在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
 
 ```sh
 (
@@ -51,16 +51,17 @@
 
 ```text
 $paper-writing-preferences 請改成一句正式的論文文字，保留判定條件。
-原稿「超過門檻我們才會保留，剛好等於門檻的還是拿掉。」
+原稿「分數超過門檻就保留，剛好等於門檻就拿掉。」
 ```
 
-可改為「**僅保留嚴格大於門檻的數值。**」等於門檻時仍不符合條件。
+可改為「**分數高於門檻時予以保留，等於門檻時予以排除。**」原稿未說明如何處理低於門檻的分數。
 
 ## 從章節到交件
 
 | 工作 | 可搭配原稿直接使用的指示 |
 | --- | --- |
 | [緒論與相關研究](references/writing.md) | 每項貢獻對應一項困難與能檢驗它的比較。先說明最接近的前作做到哪裡 |
+| [整章審查](references/chapter-review.md) | 先單讀架構圖與圖說，再從正文和公式重建流程。列出矛盾的位置、影響和未能驗證的範圍 |
 | [正式語體](references/tone.md) | 刪除口語與預防質疑的句子。保留改變解讀的限制，不補造主詞和方法動機 |
 | [研究方法](references/figures.md) | 由同一個例子引出總圖，細圖保留所有入口與出口。正文接到公式，圖說交代分支與適用階段 |
 | [實驗與證據](references/evidence.md) | 核對分母、切分、單位與反例。分開呈現整體差異與逐筆轉移 |
@@ -68,6 +69,12 @@ $paper-writing-preferences 請改成一句正式的論文文字，保留判定�
 | [個人偏好](references/preferences.md) | 從已採用的改稿整理偏好，另列只從範例觀察到、仍待確認的事項 |
 
 八種圖稿各有 [85 mm](assets/gallery/02-overview-85mm.svg)、[150 mm](assets/gallery/02-overview-150mm.svg)、[178 mm](assets/gallery/02-overview-178mm.svg) 版本。單欄版重新排版，圖庫另附圖前導讀、圖說和後續解釋。
+
+## 連同架構圖一起審查整章
+
+可先用[合成章節](evals/chapter.md)練習。審查自己的論文時，請附上同一版本的原稿與圖檔，並指定哪些內容可以修改。
+
+> $paper-writing-preferences 請唯讀審查本章。先單讀每張圖與圖說，再依公式重建流程，核對實驗是否檢驗了章首提出的方法。先說明能否交稿，再列出各處矛盾的位置、影響及待補證據。
 
 ## 用自己的方法畫圖
 
@@ -99,6 +106,6 @@ python3 scripts/render_gallery.py --lang zh-TW --figure 02-overview --width 85 -
 
 ## 試評結果
 
-[50 題寫作練習](evals/cases.jsonl)與[六題長段落練習](evals/transfer.jsonl)均為虛構情境。舊版兩輪代理盲評以平手居多，尚未進行人工偏好評測。可依[評估流程](evals/README.md)自行比較。
+[50 題寫作練習](evals/cases.jsonl)與[六題長段落練習](evals/transfer.jsonl)均為虛構情境。舊版兩輪代理盲評以平手居多。[v1.2 的檢查](evals/PILOT.md#version-12)另涵蓋三題配對改稿和一份合成章節，尚未進行人工偏好評測。可依[評估流程](evals/README.md)自行比較。
 
 [回報最小案例](CONTRIBUTING.md) · [資料保護](SECURITY.md) · [版本紀錄](CHANGELOG.md) · [發布檢查](RELEASE.md)

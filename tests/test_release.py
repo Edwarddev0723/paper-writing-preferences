@@ -25,6 +25,21 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vr.package({**self.bundle, "notes.txt": b"sample"}, self.base / "c.zip")
 
+    def test_local_section_links(self):
+        for name, data in self.bundle.items():
+            if not name.endswith(".md"):
+                continue
+            links = re.findall(r"\]\(([^()\s#]*)#([^()\s]+)\)", data.decode())
+            for target, anchor in links:
+                if target.startswith("https://"):
+                    continue
+                path = vr.ROOT / name
+                dest = (path.parent / target).resolve() if target else path
+                doc = self.bundle[dest.relative_to(vr.ROOT).as_posix()].decode()
+                headings = re.findall(r"^#{1,6} (.+)$", doc, flags=re.M)
+                anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                self.assertIn(anchor, anchors, f"Broken section link in {name}")
+
     def test_localized_readme_figures(self):
         for name, lang, cover, diagram in [
             ("README.md", "en", "assets/en", "assets/en"),
@@ -71,6 +86,7 @@ class ReleaseTest(unittest.TestCase):
                 "examples/from-notes.md",
                 "evals/README.md",
                 "evals/PILOT.md",
+                "evals/chapter.md",
             } or path.startswith(("references/", "assets/en/", "examples/evidence/")):
                 with self.subTest(path=path):
                     self.assertNotRegex(content.decode(), r"[\u3400-\u9fff]")
@@ -88,6 +104,13 @@ class ReleaseTest(unittest.TestCase):
             p.write_bytes(content)
         (self.base / "notes.txt").write_text("sample")
         self.assertNotIn("notes.txt", vr.inspect(self.base))
+        if vr.VERSION != "Unreleased":
+            for name in ("README.md", "README.zh-TW.md"):
+                readme = self.base / name
+                readme.write_bytes(self.bundle[name].replace(b"SHA256SUMS", b"WRONG"))
+                with self.assertRaisesRegex(ValueError, "stable download"):
+                    vr.inspect(self.base)
+                readme.write_bytes(self.bundle[name])
         file = self.base / "README.md"
         file.write_text("[not in release](notes.txt)")
         with self.assertRaisesRegex(ValueError, "Unpackaged"):

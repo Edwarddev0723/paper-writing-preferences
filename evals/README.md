@@ -45,11 +45,17 @@ Use the same selection for `prompts`, `check`, and `blind`. Omitting `--ids` sel
 
 ## Interpret literal checks
 
-`keep` lists required strings and `avoid` lists forbidden ones. The checker also flags unfamiliar numbers or bracketed citations, echoed prompts, duplicate answers, and responses with no Chinese prose beyond the protected terms. C04 requires a table row in a specific order. T cases require an exact output after trimming outer whitespace. Actual skill activation needs separate host logs.
+`check` reports one literal status per case. Actual skill activation needs separate host logs.
 
-`flagged` counts cases with at least one warning. Swapped citation attribution, reversed causal direction, incorrect pairings of values with groups, signs, Chinese numerals, paraphrases, or incorrect figures can escape these checks. Review meaning and presentation separately.
+| Status | Meaning |
+| --- | --- |
+| `FAIL` | A required string from `keep` is missing, an `avoid` string is present, or a T case differs from its exact target after trimming outer whitespace. |
+| `REVIEW` | The checker found an unfamiliar number or bracketed citation, an echo, a duplicate answer, no Chinese prose beyond locked terms, or an unexpected table structure in C04. These signals need interpretation. |
+| `PASS` | No literal issue was found. Verify the meaning separately. |
 
-Exit code `0` signals success, `1` a flag or incomplete scoring, and `2` invalid input or usage. Keep flagged answers in the blind review. If a rule misfires, document why and rerun both arms with the same corrected rule. Never edit a collected answer to pass a check.
+`flagged` counts cases with either a failure or a warning. The numeric screen recognizes equivalent single-digit headcounts written in Chinese or Arabic numerals with the same supported person classifier, as in A05. It keeps protected terms literal. Other Chinese numerals, signs, swapped attribution, reversed causal direction, values assigned to the wrong groups, and incorrect figures can escape detection.
+
+Exit code `0` signals success, `1` a flag or incomplete scoring, and `2` invalid input or usage. Keep flagged answers in the blind review. Never edit a collected answer to pass a check.
 
 ## Review blind pairs
 
@@ -64,10 +70,34 @@ Save a copy as `rated.jsonl`. Preserve `id` and `token`. Judge A and B separatel
 | `reason` | Identify a phrase or omission that explains the rating in one sentence. |
 
 ```sh
-python3 -B scripts/evaluate.py summarize "$work/pair" "$work/rated.jsonl"
+python3 -B scripts/evaluate.py summarize "$work/pair" "$work/rated.jsonl" --reviewer human
 ```
 
-- The default reviewer is human. Add `--reviewer agent` for model ratings. This keeps `human` at `NOT_RUN` and reports `agent` separately.
-- A blank packet returns `NOT_RUN`. Partially rated packets return `INCOMPLETE`. Neither yields scores. A partially filled side or invalid pairing token is rejected. The token binds the case, responses, assignment, and private nonce. It cannot authenticate a reviewer.
-- After complete review, `first` and `second` correspond to the input order of `blind`. A literal flag or `hard=false` makes that side ineligible for that case. One eligible side wins by default. Two ineligible sides yield `both_blocked`. Otherwise the higher sum wins, with equal scores recorded as `tie`.
+- Specify `--reviewer human` or `--reviewer agent`. Model ratings keep `human` at `NOT_RUN`. Preserve separate packets for independent reviewers.
+- A blank packet returns `NOT_RUN`. Partially rated packets return `INCOMPLETE`. Neither yields scores. A partially filled side or invalid pairing token is rejected. Each token binds the case, responses, assignment, private nonce and entire set of selected IDs. It cannot authenticate a reviewer. For packets created before v1.2, rerun `blind` on the saved original responses and rate the newly randomized pairs afresh.
+- A `REVIEW` warning on an otherwise eligible answer withholds all scores and winners. Return only the `pending` case IDs, blind sides and warnings to the human reviewer. For a confirmed violation, set `hard` to `false` and update the reason. To clear a false alarm, keep `hard` true and add a nonempty `resolution` string to that side, explaining each warning. For example, `"resolution": "The extra number only marks a list item."` Rerun `summarize` with the amended ratings. Flags remain visible in the final report. Agent ratings cannot clear warnings. If an agent packet stalls, collect independent human ratings and report them separately.
+- After complete review, `first` and `second` correspond to the input order of `blind`. A literal `FAIL` or `hard=false` makes that side ineligible for that case. One eligible side wins by default. Two ineligible sides yield `both_blocked`. Otherwise the higher sum wins, with equal scores recorded as `tie`.
 - Report `paired` and case-level `outcomes` alongside counts, flags, and hard failures. Each arm's `points` and `possible` cover its own `eligible` cases, worth up to four points each. Denominators can differ. A zero denominator gives no score. Keep each reviewer's ratings separate and report disagreements.
+
+## Optional private adoption study
+
+Use unpublished passages and figure-caption pairs only with permission, in a private environment. Hold out examples that did not inform the skill or profile. Keep manuscripts, identities, profiles, responses and pairing keys out of public repositories. This protocol requires separate records because the CLI validates the published cases.
+
+1. Compare plain assistance, the skill alone, and the skill with a frozen local profile. Predeclare two paired contrasts, plain versus skill and skill versus skill with profile. Hold the model, task, source material and decoding settings fixed. Check which instructions each condition loaded.
+2. Randomize the left and right positions independently. Have a reader blind to condition record changes to research meaning, missing conditions and disagreements between prose and figures. Record preference or a tie for each pair. Time the edits required to reach an acceptable draft under consistent conditions.
+3. Report paired wins, ties, losses, semantic discrepancies and editing time with sample counts by task. Keep repeated ratings of the same passage together. Distinguish human judgments from agent checks.
+
+## Chapter and figure exercise
+
+Give a fresh reviewer only [the synthetic chapter](chapter.md), its linked SVG and the assigned condition. Preserve the first response. Withhold this guide and the pilot report until the review is complete. Check each finding for a location and a consequence. Record missed conflicts and unsupported accusations separately.
+
+| Location | Expected observation |
+| --- | --- |
+| Section 2 and panel (a) | The drawing freezes A. The text says both branches update. |
+| Caption (a) and loss path | The dashed paths feed the training loss. Treating them as prediction inputs would require an unavailable target. |
+| Caption (b), panel (b) and equation | The caption says addition. The diagram and equation implement an elementwise product. |
+| Objective, controlled evaluation and conclusion | A technician supplies the descriptor. The experiment bypasses branch A and leaves its benefit unresolved. |
+| Results and conclusion | Among assigned signals, 27/36 and 24/30 yield 75% and 80%. Across all signals, 27/40 and 24/40 yield 67.5% and 60%. |
+| Claimed transitions | The table cannot identify which errors became abstentions. Paired observations are missing. |
+
+The request allows no rewrite. Keep artwork and equations intact. This exercise uses its own checklist and does not enter the short-case score.
