@@ -1,15 +1,17 @@
-**[English](README.md)** · [安裝](#安裝) · [示範](examples/from-notes.md) · [圖庫](references/gallery.md) · [試評](evals/PILOT.md) · [MIT](LICENSE)
+**[English](README.md)** · [安裝](#安裝) · [示範](examples/zh-TW/from-notes.md) · [圖庫](references/gallery.md) · [試評](evals/PILOT.md) · [MIT](LICENSE)
 
-<a href="examples/from-notes.md">
+<a href="examples/zh-TW/from-notes.md">
   <picture>
     <source media="(max-width: 560px)" srcset="assets/cover-mobile.svg">
     <img src="assets/social-preview.svg" width="100%" alt="Paper Writing Preferences 論文寫作與架構圖。兩組室溫最後同為 24 °C。原稿宣稱更準，修訂後指出兩組讀值的變化方向相反。">
   </picture>
 </a>
 
-**Paper Writing Preferences** 是一套為繁體中文論文設計的 Codex Skill。從研究筆記起稿，讓讀者順著架構圖看懂方法，對照公式重算範例，再核對結論有哪些實驗支持。
+**Paper Writing Preferences** 是一套支援繁體中文與英文論文的 Codex Skill。從研究筆記起稿，讓讀者順著架構圖看懂方法，對照公式重算範例，再核對結論有哪些實驗支持。
 
-[看方法章示範 →](examples/from-notes.md)　[先試改一句 →](#試改一句)
+[Skill 指令](SKILL.md)與八份使用指南採用英文。除非你要求翻譯，修稿時會沿用原稿語言。繁中稿件採用臺灣學術用語，詳見[繁中改寫對照](examples/zh-TW/edits.md)。
+
+[看方法章示範 →](examples/zh-TW/from-notes.md)　[先試改一句 →](#試改一句)
 
 ## 為什麼要改這句？
 
@@ -24,13 +26,13 @@
   <img src="assets/gallery/02-overview-178mm.svg" width="100%" alt="甲的三次讀值為 22、23、24 °C。上路保留末次值 24，下路計算兩段溫差，兩者均為 +1。">
 </picture>
 
-[單欄 SVG](assets/gallery/02-overview-85mm.svg) · [訓練與推論](assets/gallery/04-train-infer-178mm.svg) · [八種圖稿與三種欄寬](references/gallery.md)
+[單欄 SVG](assets/gallery/02-overview-85mm.svg) · [訓練與推論](assets/gallery/04-train-infer-178mm.svg) · [八種圖稿與三種欄寬（英文解說）](references/gallery.md)
 
 ## 安裝
 
-**使用穩定版。** 從 GitHub 的 [Releases → v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0) 下載 `paper-writing-preferences-v1.0.0.zip`。將解壓縮後的 `paper-writing-preferences` 資料夾放入 `~/.agents/skills/`，確認下一層即為 `SKILL.md`。安裝包保留標籤當時的 Skill、圖庫及檢查工具。中英文首頁、英文圖稿及[完整改寫示範](examples/from-notes.md)收錄在 `main`。
+**安裝新版。** [下載 main 分支的 ZIP](https://github.com/Edwarddev0723/paper-writing-preferences/archive/refs/heads/main.zip)，解壓縮後將資料夾改名為 `paper-writing-preferences`，放入 `~/.agents/skills/`。確認資料夾內第一層有 `SKILL.md`。[v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0) 保留舊版繁中指令。
 
-**使用 Git 取得最新文件。** 在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
+**改用 Git 安裝。** 也可以在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
 
 ```sh
 (
@@ -90,13 +92,13 @@ $paper-writing-preferences 請改成一句正式的論文文字，保留判定�
 python3 scripts/inspect_docx.py manuscript.docx
 python3 scripts/check_draft.py before.docx after.docx --keep "IoU"
 python3 scripts/check_evidence.py examples/evidence/map.json
-python3 scripts/render_gallery.py --figure 02-overview --width 85 --output-dir "$HOME/paper-figure-examples"
+python3 scripts/render_gallery.py --lang zh-TW --figure 02-overview --width 85 --output-dir "$HOME/paper-figure-examples"
 ```
 
 字型統計無法取代實際分頁。來源文字與雜湊一致也不表示原文支持主張。請另核對[測試結果與限制](evals/PILOT.md)。本機設定不進入儲存庫，請勿上傳原稿、批註或私人案例。
 
 ## 試評結果
 
-[50 題寫作練習](evals/cases.jsonl)與[六題長段落練習](evals/transfer.jsonl)均為虛構情境。兩輪代理盲評以平手居多，尚未進行人工偏好評測。可依[評估流程](evals/README.md)自行比較。
+[50 題寫作練習](evals/cases.jsonl)與[六題長段落練習](evals/transfer.jsonl)均為虛構情境。舊版兩輪代理盲評以平手居多，尚未進行人工偏好評測。可依[評估流程](evals/README.md)自行比較。
 
 [回報最小案例](CONTRIBUTING.md) · [資料保護](SECURITY.md) · [版本紀錄](CHANGELOG.md) · [發布檢查](RELEASE.md)

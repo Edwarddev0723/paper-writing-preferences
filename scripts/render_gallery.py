@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""生成假想室溫案例的可編輯 SVG 圖庫。僅需 Python 3.9+ 標準庫。
+"""Draw editable SVGs for a synthetic temperature example using Python 3.9+.
 
 python scripts/render_gallery.py --figure 03-module --width 85 --output-dir figures
+python scripts/render_gallery.py --lang zh-TW --output-dir figures-zh
 python scripts/render_gallery.py --check
 
-每一種圖有獨立繪圖函式。圖面座標、字級及線寬皆用 pt，文字位置取基線。
-直接編修 SVG 請另存副本。要同步變更三種欄寬，修改繪圖函式再重建。
+Each figure has its own drawing function. Coordinates, font sizes and line
+widths use points. Text positions refer to baselines. Edit a copy of the SVG
+or change a drawing function to update all three widths together.
 """
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -16,8 +19,9 @@ import xml.etree.ElementTree as ET
 
 
 GALLERY = Path(__file__).resolve().parents[1] / "assets" / "gallery"
+DIRECTORIES = {"en": GALLERY.parent / "en", "zh-TW": GALLERY}
 WIDTHS = (85, 150, 178)
-FONT = "Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif"
+FONT_ZH = "Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif"
 PALETTE = (GALLERY / "paper-palette.yaml").read_bytes()
 STYLE = json.loads(PALETTE)
 COLORS = STYLE["semantic"]
@@ -25,10 +29,130 @@ WHITE, INK, GRAY, RULE, EDGE, BLUE, RUST, ICE, SAND = (
     COLORS[name] for name in ("canvas", "ink", "muted", "stroke", "neutral",
                               "accent", "warning", "method_fill", "target_fill")
 )
-# 兩個教學示例各有三次輸入及一次事後觀測，無任何模型量測值。
-CASES = (("例甲", (22, 23, 24, 25)), ("例乙", (26, 25, 24, 23)))
+# Three input readings and a later observation per example. No model outputs.
+CASES = ((22, 23, 24, 25), (26, 25, 24, 23))
 X = ("x₁", "x₂", "x₃", "x₄")
 FEATURES = ("x₃", "d₁", "d₂")
+
+EN = {
+    "a": "A",
+    "b": "B",
+    "readings": "Readings x",
+    "input_z": "Input z",
+    "logistic": "Logistic regression",
+    "update": "Update only w and b",
+    "pair.title": "Two temperature histories that reach 24 °C",
+    "pair.desc": (
+        "In these synthetic examples, room temperature rises from 22 to 24 °C in A and "
+        "falls from 26 to 24 °C in B. The fourth reading is 25 °C in A and 23 °C in B. "
+        "It supplies the label y."
+    ),
+    "pair.heading": "Example {name} (°C)",
+    "pair.rise": "Rise  y = 1",
+    "pair.no_rise": "No rise  y = 0",
+    "pair.legend": "Dots mark inputs. The diamond marks the next reading.",
+    "overview.title": "Combining the latest temperature with two changes",
+    "overview.desc": (
+        "In synthetic example A, the room temperature readings x are 22, 23 and 24 °C. "
+        "One branch keeps x₃. The other uses the differencing module D to calculate d = "
+        "(+1, +1) °C. Concatenating x₃ and d gives z = (24, +1, +1). Logistic "
+        "regression estimates the probability p that the next reading will be higher."
+    ),
+    "overview.keep": "Keep the last reading",
+    "overview.join": "Concatenate into z",
+    "overview.module": "Differencing\nmodule D",
+    "overview.units": "Example A  ·  Readings and changes in °C",
+    "overview.model": "Logistic regression · Probability of a rise",
+    "overview.probability": "Probability of a rise, p",
+    "module.title": "How module D computes consecutive temperature changes",
+    "module.desc": (
+        "For each synthetic series, module D subtracts the previous reading from the "
+        "next one. The changes are +1 and +1 °C in example A and −1 and −1 °C in "
+        "example B."
+    ),
+    "module.heading": "Example {name} · Module D (°C)",
+    "train_infer.title": "Training and inference for room temperature prediction",
+    "train_infer.desc": (
+        "In this synthetic example, both stages calculate the differences d and "
+        "concatenate x₃ and d to form z. Training uses the predicted probability p and "
+        "label y to compute loss L and updates only w and b. Inference keeps the "
+        "learned parameters fixed and requires no label. Solid arrows show data flow. "
+        "The dashed arrow carries the label."
+    ),
+    "train_infer.training": "Training",
+    "train_infer.inference": "Inference",
+    "train_infer.freeze": "Keep the learned w and b fixed",
+    "train_infer.join": "Compute d, then join x₃ and d",
+    "train_infer.fixed": "Fixed steps",
+    "train_infer.parameters": "w, b",
+    "train_infer.label": "Label y",
+    "train_infer.loss": "Loss L",
+    "train_infer.legend": "Solid arrows show data flow. The dashed arrow carries y.",
+    "baseline.title": "Inputs to the baseline and full models",
+    "baseline.desc": (
+        "The two synthetic examples share a final input reading of 24 °C. Including the "
+        "two changes gives logistic regression distinct inputs. This comparison shows "
+        "only the inputs."
+    ),
+    "baseline.simple": "(a) Baseline · Last reading only",
+    "baseline.full": "(b) Full model · Add both changes",
+    "baseline.input": "Input x₃",
+    "baseline.control": "Both use logistic regression. Readings and changes are in °C.",
+    "stages.title": "When the prediction and label become available",
+    "stages.desc": (
+        "In synthetic example A, the model uses the first three readings to estimate "
+        "the probability p of a rise. The fourth reading determines the label y after "
+        "the prediction has been recorded."
+    ),
+    "stages.observe": "Observe",
+    "stages.record": "Record two temperatures",
+    "stages.predict": "Predict",
+    "stages.save": "Hold w and b fixed. Save p.",
+    "stages.check": "Check the outcome",
+    "stages.compare": "Compare p with y = {target}",
+    "stages.heading": "Example A · Readings at equal intervals (°C)",
+    "stages.separator": ", ",
+    "stages.legend": "Time runs from left to right. Only the final check uses the fourth reading.",
+    "loss.title": "How the predicted probability and label determine the loss",
+    "loss.desc": (
+        "In these synthetic examples, logistic regression estimates the probability p "
+        "of a rise from the first three readings. If x₄ exceeds x₃, y is 1. Otherwise y "
+        "is 0. Training uses binary cross-entropy L to update only w and b."
+    ),
+    "loss.prediction": "Prediction",
+    "loss.input": "First three readings only",
+    "loss.label": "Observed label",
+    "loss.rise": "y = 1 if x₄ > x₃",
+    "loss.no_rise": "y = 0 otherwise",
+    "loss.binary": "Binary cross-entropy L",
+    "loss.a": "Example A · y = 1",
+    "loss.b": "Example B · y = 0",
+    "loss.legend": "The dashed arrow carries the label y.",
+    "ablation.title": "Ablation study design for the two temperature changes",
+    "ablation.desc": (
+        "All four variants in this synthetic example use the latest reading. They also "
+        "use both changes, one change or neither. Each model is retrained with the same "
+        "data split and evaluation procedure. No results are shown."
+    ),
+    "ablation.variant": "Variant",
+    "ablation.reading": "Last reading",
+    "ablation.full": "Full model",
+    "ablation.first": "Remove d₁",
+    "ablation.second": "Remove d₂",
+    "ablation.baseline": "Baseline",
+    "ablation.legend": "Dots mark included features. Dashes mark omissions.",
+    "ablation.control": "Retrain each model. Keep the split and evaluation fixed.",
+    "ablation.note": "This table shows the study design only."
+}
+
+
+@lru_cache(maxsize=2)
+def labels(lang):
+    if lang == "en":
+        return EN
+    if lang == "zh-TW":
+        return json.loads((GALLERY / "labels.zh-TW.json").read_text(encoding="utf-8"))
+    raise ValueError(f"Unknown gallery language {lang}")
 
 
 def features(values):
@@ -37,22 +161,25 @@ def features(values):
 
 
 class Canvas:
-    def __init__(self, mm):
+    def __init__(self, mm, lang):
+        self.en = lang == "en"
+        self.labels = labels(lang)
         self.mm = mm
         self.w = mm * 72 / 25.4
         self.single = mm == 85
 
-    def start(self, height, title, description):
+    def start(self, height, name):
         self.root = ET.Element("svg", {
-            "xmlns": "http://www.w3.org/2000/svg", "xml:lang": "zh-Hant",
+            "xmlns": "http://www.w3.org/2000/svg", "xml:lang": "en" if self.en else "zh-Hant",
             "width": f"{self.mm}mm", "height": f"{height * 25.4 / 72:.5f}mm",
-            "viewBox": f"0 0 {self.w:.5f} {height}", "font-family": FONT,
+            "viewBox": f"0 0 {self.w:.5f} {height}",
+            "font-family": "Arial, Helvetica, sans-serif" if self.en else FONT_ZH,
             "role": "img", "aria-labelledby": "title description",
             "data-palette-id": STYLE["palette_id"],
             "data-palette-sha256": hashlib.sha256(PALETTE).hexdigest(),
         })
-        ET.SubElement(self.root, "title", id="title").text = title
-        ET.SubElement(self.root, "desc", id="description").text = "假想室溫案例。" + description
+        ET.SubElement(self.root, "title", id="title").text = self.labels[name + ".title"]
+        ET.SubElement(self.root, "desc", id="description").text = self.labels[name + ".desc"]
         ET.SubElement(self.root, "rect", width="100%", height="100%", fill=WHITE)
 
     def group(self, name):
@@ -81,11 +208,11 @@ class Canvas:
                  stroke_width=weight, stroke_dasharray="4 2" if dashed else None)
 
     def arrow(self, *points, signal=False):
-        # 將箭頭尖端定位在終點，避免不同編輯器對 marker 的縮放差異。
+        # Draw each tip directly so editors agree on the arrow endpoint.
         (x0, y0), (x, y) = points[-2:]
         length = math.hypot(x - x0, y - y0)
         if length < 8:
-            raise ValueError("請拉長箭頭末段至至少 8 pt，讓線身與尖端都能辨識。")
+            raise ValueError("The last arrow segment must be at least 8 pt long.")
         dx, dy = (x - x0) / length, (y - y0) / length
         a, b = x - 5 * dx, y - 5 * dy
         color = RUST if signal else INK
@@ -94,7 +221,7 @@ class Canvas:
         self.add("polygon", fill=color, points=" ".join(f"{u:.2f},{v:.2f}" for u, v in tip))
 
     def twin_panels(self, height):
-        """窄欄上下讀，寬欄左右讀。回傳每幅的左緣、頂端及可用寬度。"""
+        """Stack narrow panels and place wide panels side by side."""
         half = self.w / 2
         self.group("divider")
         if self.single:
@@ -105,16 +232,16 @@ class Canvas:
 
 
 def pair(c):
-    c.start(326 if c.single else 174, "相同室溫下的兩種後續變化",
-            "兩例第三次均為 24 °C。第四次分別為 25 和 23 °C，僅供標註。")
+    t = c.labels
+    c.start(326 if c.single else 174, "pair")
     for i, (left, top, w) in enumerate(c.twin_panels(152)):
-        name, values = CASES[i]
+        name, values = t["ab"[i]], CASES[i]
         c.group(f"series-{i+1}")
-        c.text(left, top+15, f"({'ab'[i]}) {name}　室溫（°C）", 10, bold=True, anchor="start")
-        label = "升溫　y = 1" if values[3] > values[2] else "未升溫　y = 0"
+        c.text(left, top+15, f"({'ab'[i]}) " + t["pair.heading"].format(name=name), 10, bold=True, anchor="start")
+        label = t["pair.rise"] if values[3] > values[2] else t["pair.no_rise"]
         c.text(left+w, top+15, label, 9, RUST, True, "end")
         step = (w-40)/3
-        # 兩幅折線共用 22 至 26 °C 的刻度。調整示例時也需檢查數字標籤的方向。
+        # Both panels use 22 to 26 °C. Recheck label placement if the data change.
         xs = [left+26+j*step for j in range(4)]
         ys = [top+77-(v-24)*21 for v in values]
         c.box(xs[3]-step/2, top+27, step/2+14, 100, SAND, None)
@@ -136,12 +263,12 @@ def pair(c):
             c.text(x, y-8 if (j <= 2) == (i == 0) else y+15, values[j], 9, color, True)
             c.text(x, top+140, X[j], 9, color)
     c.group("legend")
-    c.text(c.w/2, 318 if c.single else 166, "前三次為輸入，空心菱形為事後觀測。", 8, GRAY)
+    c.text(c.w/2, 318 if c.single else 166, t["pair.legend"], 8, GRAY)
 
 
 def overview(c):
-    c.start(203 if c.single else 145, "本次室溫與兩段溫差的串接",
-            "例甲的讀值 x 分兩路。保留 x₃，並由差分模組 D 產生 d。串接為 z 後以邏輯斯迴歸預測升溫機率 p。")
+    t = c.labels
+    c.start(203 if c.single else 145, "overview")
     w = c.w
     a = 10
     b = 57 if c.single else w*0.18
@@ -149,11 +276,11 @@ def overview(c):
     z = right - (55 if c.single else 67)
     mid = (b+z)/2 + 4
     c.group("observations")
-    c.text((a+b)/2, 18, "讀值 x", 10, bold=True)
-    c.text(mid, 18, "保留本次室溫", 9, GRAY)
-    c.text((z+right)/2, 18, "串接為 z", 10, bold=True)
-    values = CASES[0][1]
-    # 左括號與右括號把三個讀值合為單一向量，分流點取用整組 x。
+    c.text((a+b)/2, 18, t["readings"], 10, bold=True)
+    c.text(mid, 18, t["overview.keep"], 9, GRAY)
+    c.text((z+right)/2, 18, t["input_z"] if c.en and c.single else t["overview.join"], 10, bold=True)
+    values = CASES[0]
+    # Brackets enclose all three readings. The split receives the full vector.
     c.line((a+5, 29), (a, 29), (a, 122), (a+5, 122), color=EDGE, weight=1.2)
     c.line((b-5, 29), (b, 29), (b, 122), (b-5, 122), color=EDGE, weight=1.2)
     for i, value in enumerate(values[:3]):
@@ -167,37 +294,38 @@ def overview(c):
     c.text(mid+4, 37, "x₃", bold=True)
     c.arrow((b+16, 75), (b+16, 96), (mid-33, 96))
     c.box(mid-31, 73, 62, 46, ICE, BLUE, 4, 1.3)
-    c.text(mid, 91, "差分模組 D", 9, BLUE, True)
-    c.text(mid, 107, "d = (d₁, d₂)", 9, BLUE)
+    for j, line in enumerate(t["overview.module"].splitlines()):
+        c.text(mid, 85 + 11*j if c.en else 91, line, 9, BLUE, True)
+    c.text(mid, 110 if c.en else 107, "d = (d₁, d₂)", 9, BLUE)
     c.arrow((mid+31, 96), (z-2, 96))
     c.group("concatenation")
     for i, value in enumerate(features(values)):
         y = 29+i*31
         c.box(z, y, right-z, 31, ICE if i else WHITE, BLUE if i else EDGE)
         c.text((z+right)/2, y+19, f"{FEATURES[i]} = {value}", 9, BLUE if i else INK, True)
-    c.text(a, 137, "例甲　單位為 °C", 8, GRAY, anchor="start")
+    c.text(a, 137, t["overview.units"], 8, GRAY, anchor="start")
     c.group("prediction")
     if c.single:
         c.arrow(((z+right)/2, 123), ((z+right)/2, 149))
         c.box(10, 151, w-20, 40, WHITE, EDGE, 4)
-        c.text(w/2, 167, "邏輯斯迴歸預測升溫機率 p", bold=True)
+        c.text(w/2, 167, t["overview.model"], bold=True)
         c.text(w/2, 182, "p = σ(wᵀz + b)")
     else:
         x = w-112
         c.arrow((right, 75), (x-2, 75))
         c.box(x, 48, 102, 54, WHITE, EDGE, 4)
-        c.text(x+51, 68, "邏輯斯迴歸", bold=True)
+        c.text(x+51, 68, t["logistic"], bold=True)
         c.text(x+51, 85, "p = σ(wᵀz + b)")
-        c.text(x+51, 119, "升溫機率 p", bold=True)
+        c.text(x+51, 119, t["overview.probability"], bold=True)
 
 
 def module(c):
-    c.start(310 if c.single else 155, "差分模組 D 的相鄰相減",
-            "輸入前三次讀值 x，以後一次減去前一次，得到 d。兩例的溫差方向相反。")
+    t = c.labels
+    c.start(310 if c.single else 155, "module")
     for i, (left, top, w) in enumerate(c.twin_panels(155)):
-        name, values = CASES[i]
+        name, values = t["ab"[i]], CASES[i]
         c.group(f"differences-{i+1}")
-        c.text(left+w/2, top+16, f"({'ab'[i]}) {name}　差分模組 D（°C）", 10, bold=True)
+        c.text(left+w/2, top+16, f"({'ab'[i]}) " + t["module.heading"].format(name=name), 10, bold=True)
         pos = [left+26, left+w/2, left+w-26]
         for j, x in enumerate(pos):
             c.box(x-24, top+29, 48, 23)
@@ -215,59 +343,81 @@ def module(c):
 
 
 def train_infer(c):
-    c.start(225 if c.single else 196, "訓練與推論的參數使用方式",
-            "訓練由 p 與 y 計算 L，只更新 w、b。推論固定 w、b，無須標註。實線為資料流，虛線為標註路徑。")
+    t = c.labels
+    c.start(225 if c.single else 196, "train_infer")
     w = c.w
     gap = 121 if c.single else 103
-    for i, phase in enumerate(("訓練", "推論")):
+    for i, phase in enumerate((t["train_infer.training"], t["train_infer.inference"])):
         c.group(("training", "inference")[i])
         top = gap*i
         c.text(10, top+16, f"({'ab'[i]}) {phase}", 10, bold=True, anchor="start")
-        note = "僅更新 w、b" if i == 0 else "固定已學得的 w、b"
+        note = t["update"] if i == 0 else t["train_infer.freeze"]
         c.text(w-10, top+16, note, 9, RUST if i == 0 else GRAY, True, "end")
         y = top+50
-        f = 73 if c.single else w*0.265
-        m = 154 if c.single else w*0.53
-        p = w-17 if c.single else w*0.74
+        # Lay out the two blocks and their connecting arrows as one unit.
+        # The English single-column labels wrap onto two lines.
+        wrap = c.en and c.single
+        if wrap:
+            f, m, p = 73, 156, w-17
+            fw, mw, h = 68, 64, 40
+        elif c.en and c.mm == 150:
+            f, m, p = 112, 248, 325
+            fw, mw, h = 134, 100, 32
+        elif c.en:
+            f, m, p = w*0.265, w*0.53+27, w*0.74
+            fw, mw, h = 150, 106, 32
+        else:
+            f, m, p = (73, 154, w-17) if c.single else (w*0.265, w*0.53, w*0.74)
+            fw, mw, h = 58, 56, 32
         c.text(20, y+3, "x", 10, bold=True)
-        c.arrow((30, y), (f-31, y))
-        c.box(f-29, y-16, 58, 32, ICE, BLUE, 3, 1.2)
-        c.text(f, y-1, "差分與串接", 9, BLUE, True)
-        c.text(f, y+11, "固定運算", 8, BLUE)
-        c.arrow((f+29, y), (m-30, y))
-        c.text((f+m)/2, y-6, "z")
-        c.box(m-28, y-16, 56, 32, WHITE, EDGE, 3)
-        c.text(m, y-1, "邏輯斯迴歸", 9, bold=True)
-        c.text(m, y+11, "w、b", 8)
-        c.arrow((m+28, y), (p-9, y))
+        c.arrow((26 if wrap else 30, y), (f-fw/2-2, y))
+        c.box(f-fw/2, y-h/2, fw, h, ICE, BLUE, 3, 1.2)
+        if wrap:
+            c.text(f, y-9, "Compute d", 9, BLUE, True)
+            c.text(f, y+3, "Join x₃ and d", 9, BLUE, True)
+        else:
+            c.text(f, y-1, t["train_infer.join"], 9, BLUE, True)
+        c.text(f, y+(14 if wrap else 11), t["train_infer.fixed"], 8, BLUE)
+        c.arrow((f+fw/2, y), (m-mw/2-2, y))
+        z = (f+fw/2 + m-mw/2)/2 if c.en else (f+m)/2
+        c.text(z, y-6, "z")
+        c.box(m-mw/2, y-h/2, mw, h, WHITE, EDGE, 3)
+        if wrap:
+            c.text(m, y-9, "Logistic", 9, bold=True)
+            c.text(m, y+3, "regression", 9, bold=True)
+        else:
+            c.text(m, y-1, t["logistic"], 9, bold=True)
+        c.text(m, y+(14 if wrap else 11), t["train_infer.parameters"], 8)
+        c.arrow((m+mw/2, y), (p-9, y))
         c.text(p, y+3, "p", 10, bold=True)
         if not i:
             if c.single:
-                c.text(20, 99, "標註 y", 9, RUST, True, "start")
+                c.text(16 if c.en else 20, 99, t["train_infer.label"], 9, RUST, True, "start")
                 c.arrow((54, 96), (90, 96), signal=True)
-                c.text(117, 99, "損失 L", 9, RUST, True)
+                c.text(117, 99, t["train_infer.loss"], 9, RUST, True)
                 c.arrow((p, y+9), (p, 96), (144, 96))
             else:
-                c.text(w-30, 53, "損失 L", 9, RUST, True)
+                c.text(w-30, 53, t["train_infer.loss"], 9, RUST, True)
                 c.arrow((p+9, y), (w-54, y))
-                c.text(w-30, 82, "標註 y", 9, RUST, True)
+                c.text(w-30, 82, t["train_infer.label"], 9, RUST, True)
                 c.arrow((w-30, 73), (w-30, 59), signal=True)
             c.line((10, gap-6), (w-10, gap-6))
     c.group("legend")
-    c.text(w/2, gap+84, "實線為資料流，虛線為標註路徑。", 8, GRAY)
+    c.text(w/2, gap+84, t["train_infer.legend"], 8, GRAY)
 
 
 def baseline(c):
-    c.start(252 if c.single else 144, "基準與完整方法的輸入對照",
-            "兩組讀值的 x₃ 相同。完整方法另保留兩段溫差。兩種輸入皆交給邏輯斯迴歸，圖中未比較預測表現。")
+    t = c.labels
+    c.start(252 if c.single else 144, "baseline")
     for i, (left, top, w) in enumerate(c.twin_panels(112)):
         c.group(("baseline", "full")[i])
-        c.text(left+w/2, top+15, ("(a) 基準　僅保留本次室溫", "(b) 完整方法　加入兩段溫差")[i],
+        c.text(left+w/2, top+15, (t["baseline.simple"], t["baseline.full"])[i],
                10, BLUE if i else INK, True)
         mid = left+w*0.69
-        c.text(left+50, top+35, "讀值 x", 8, GRAY)
-        c.text(mid, top+35, "輸入 z" if i else "輸入 x₃", 8, GRAY)
-        for j, (name, values) in enumerate(CASES):
+        c.text(left+50, top+35, t["readings"], 8, GRAY)
+        c.text(mid, top+35, t["input_z"] if i else t["baseline.input"], 8, GRAY)
+        for j, values in enumerate(CASES):
+            name = t["ab"[j]]
             y = top+54+j*32
             c.text(left, y+3, name, 9, bold=True, anchor="start")
             c.text(left+50, y+3, f"({', '.join(map(str, values[:3]))})")
@@ -280,21 +430,21 @@ def baseline(c):
         c.line((x, top+54), (x+4, top+54), (x+4, top+86), (x, top+86), color=GRAY)
         c.text(x+14, top+73, "≠" if i else "=", 10, bold=True)
     c.group("control")
-    c.text(c.w/2, 242 if c.single else 133, "兩種方法皆採邏輯斯迴歸。讀值與溫差單位為 °C。", 8, GRAY)
+    c.text(c.w/2, 242 if c.single else 133, t["baseline.control"], 8, GRAY)
 
 
 def stages(c):
-    c.start(237 if c.single else 137, "新樣本的觀測、預測與事後核對",
-            "以例甲為新樣本。先記錄兩次室溫，第三次取得完整輸入並保存 p，第四次才由實際室溫取得 y。")
-    values = CASES[0][1]
+    t = c.labels
+    c.start(237 if c.single else 137, "stages")
+    values = CASES[0]
     labels = [f"{x} = {v}" for x, v in zip(X, values)]
     readings = (labels[:2], labels[2:3], labels[3:])
     target = int(values[3] > values[2])
-    actions = (("累積讀值", "記錄前兩次室溫"), ("產生預測", "固定 w、b，保存 p"),
-               ("事後核對", f"以標註 y = {target} 核對 p"))
+    actions = ((t["stages.observe"], t["stages.record"]), (t["stages.predict"], t["stages.save"]),
+               (t["stages.check"], t["stages.compare"].format(target=target)))
     w = c.w
     c.group("time")
-    c.text(10, 16, "例甲　等間隔觀測（°C）", 10, bold=True, anchor="start")
+    c.text(10, 16, t["stages.heading"], 10, bold=True, anchor="start")
     if c.single:
         c.arrow((19, 31), (19, 226))
     else:
@@ -314,29 +464,29 @@ def stages(c):
             if i < 2:
                 c.line((34, y+34), (w-10, y+34))
         else:
-            c.text(x, y-12, "，".join(values), 9, color, True)
+            c.text(x, y-12, t["stages.separator"].join(values), 9, color, True)
             c.text(x, y+25, f"({i+1}) {title}", 10, color, True)
             c.text(x, y+44, detail)
     if not c.single:
-        c.text(w/2, 128, "時間由左至右，第四次讀值僅供事後核對。", 8, GRAY)
+        c.text(w/2, 128, t["stages.legend"], 8, GRAY)
 
 
 def loss(c):
-    c.start(220 if c.single else 155, "二元交叉熵的預測與監督來源",
-            "邏輯斯迴歸預測升溫機率 p。若 x₄ 大於 x₃，標註 y 為 1，否則為 0。二元交叉熵 L 只用於更新 w、b。")
+    t = c.labels
+    c.start(220 if c.single else 155, "loss")
     w = c.w
     a = w/4 if c.single else w*0.145
     b = w-a if c.single else a
     center = w/2 if c.single else w*0.485
     c.group("prediction")
-    c.text(a, 17, "預測路徑", 10, bold=True)
+    c.text(a, 17, t["loss.prediction"], 10, bold=True)
     c.text(a, 35, "p = σ(wᵀz + b)", 9)
-    c.text(a, 51, "僅使用前三次讀值", 8, GRAY)
+    c.text(a, 51, t["loss.input"], 8, GRAY)
     c.group("supervision")
     top = 0 if c.single else 78
-    c.text(b, top+17, "監督訊號", 10, RUST, True)
-    c.text(b, top+35, "x₄ > x₃ 時 y = 1", 9, RUST)
-    c.text(b, top+51, "持平或下降時 y = 0", 8, RUST)
+    c.text(b, top+17, t["loss.label"], 10, RUST, True)
+    c.text(b, top+35, t["loss.rise"], 9, RUST)
+    c.text(b, top+51, t["loss.no_rise"], 8, RUST)
     c.group("binary-cross-entropy")
     y = 102 if c.single else 73
     if c.single:
@@ -346,8 +496,8 @@ def loss(c):
         c.arrow((a+50, 32), (center, 32), (center, y-21))
         c.arrow((b+50, 110), (center, 110), (center, y+21), signal=True)
     c.box(center-58, y-19, 116, 38, SAND, RUST, 3, 1.2)
-    c.text(center, y-2, "二元交叉熵 L", 10, RUST, True)
-    c.text(center, y+12, "僅更新 w、b", 8, RUST)
+    c.text(center, y-2, t["loss.binary"], 10, RUST, True)
+    c.text(center, y+12, t["update"], 8, RUST)
     c.group("conditional-loss")
     if c.single:
         c.line((center, y+19), (center, 143), (a, 143), (a, 155), color=RUST)
@@ -359,27 +509,27 @@ def loss(c):
         c.line((x-62, y), (x-62, 106), (x-54, 106), color=RUST)
         cases = [(x, 34), (x, 100)]
     for i, (x, v) in enumerate(cases):
-        c.text(x, v, ("例甲　y = 1", "例乙　y = 0")[i], 9, RUST, True)
+        c.text(x, v, (t["loss.a"], t["loss.b"])[i], 9, RUST, True)
         c.text(x, v+17, ("L = −log p", "L = −log(1 − p)")[i], 9)
     c.group("legend")
-    c.text(w/2, 211 if c.single else 147, "虛線表示標註的輸入路徑。", 8, GRAY)
+    c.text(w/2, 211 if c.single else 147, t["loss.legend"], 8, GRAY)
 
 
 def ablation(c):
-    c.start(209 if c.single else 184, "溫差特徵的消融比較設計",
-            "四組模型皆保留本次室溫，分別使用兩段、其中一段或不使用溫差。固定資料切分與評估方式，各組分別重訓。")
+    t = c.labels
+    c.start(209 if c.single else 184, "ablation")
     w = c.w
     start = 82 if c.single else w*0.32
     step = (w-10-start)/3
     c.group("features")
-    c.text(12, 18, "比較設定", 10, bold=True, anchor="start")
+    c.text(12, 18, t["ablation.variant"], 10, bold=True, anchor="start")
     for j, feature in enumerate(FEATURES):
         x = start+(j+0.5)*step
         c.text(x, 18, feature, 10, bold=True)
-        c.text(x, 33, ("本次室溫", "x₂ − x₁", "x₃ − x₂")[j], 8, GRAY)
+        c.text(x, 33, (t["ablation.reading"], "x₂ − x₁", "x₃ − x₂")[j], 8, GRAY)
     c.line((9, 42), (w-9, 42), color=INK)
-    rows = (("完整方法", (1, 1, 1)), ("移除 d₁", (1, 0, 1)),
-            ("移除 d₂", (1, 1, 0)), ("基準", (1, 0, 0)))
+    rows = ((t["ablation.full"], (1, 1, 1)), (t["ablation.first"], (1, 0, 1)),
+            (t["ablation.second"], (1, 1, 0)), (t["ablation.baseline"], (1, 0, 0)))
     for i, (name, mask) in enumerate(rows):
         c.group(f"variant-{i+1}")
         y = 55+25*i
@@ -395,14 +545,14 @@ def ablation(c):
                 c.line((x-4, y), (x+4, y), color=GRAY, weight=1.3)
         c.line((9, y+12), (w-9, y+12), color=INK if i == 3 else RULE)
     c.group("legend")
-    legend = "實心圓表示保留，短線表示移除。"
-    control = "固定資料切分與評估方式，各組分別重訓。"
+    legend = t["ablation.legend"]
+    control = t["ablation.control"]
     if c.single:
         c.text(w/2, 162, legend, 8, GRAY)
         c.text(w/2, 181, control, 8, GRAY)
     else:
-        c.text(w/2, 161, legend+control, 8, GRAY)
-    c.text(w/2, 201 if c.single else 177, "此圖僅列比較條件，未列實驗結果。", 8, GRAY)
+        c.text(w/2, 161, legend + (" " if c.en else "") + control, 8, GRAY)
+    c.text(w/2, 201 if c.single else 177, t["ablation.note"], 8, GRAY)
 
 
 FIGURES = {
@@ -411,8 +561,8 @@ FIGURES = {
 }
 
 
-def render(name, width):
-    canvas = Canvas(width)
+def render(name, width, lang="en"):
+    canvas = Canvas(width, lang)
     FIGURES[name](canvas)
     ET.indent(canvas.root)
     return ET.tostring(canvas.root, encoding="utf-8") + b"\n"
@@ -420,30 +570,41 @@ def render(name, width):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--figure", choices=FIGURES, help="只處理指定的圖")
-    parser.add_argument("--width", type=int, choices=WIDTHS, help="指定寬度（mm）")
-    parser.add_argument("--output-dir", type=Path, help="輸出或比對目錄，預設輸出至 gallery-output/")
+    parser.add_argument("--figure", choices=FIGURES, help="Select one diagram")
+    parser.add_argument("--width", type=int, choices=WIDTHS, help="Select one width in mm")
+    parser.add_argument("--lang", choices=DIRECTORIES, help="Select a language (default en)")
+    parser.add_argument("--output-dir", type=Path, help="Write or check one language in this directory "
+                        "instead of assets/en/ or assets/gallery/ (zh-TW)")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="只讀比對，預設檢查套件內的圖庫")
-    mode.add_argument("--force", action="store_true", help="覆寫內容不同的同名圖稿")
+    mode.add_argument("--check", action="store_true", help="Compare files without writing. Check both "
+                      "bundled galleries unless --lang or --output-dir is set.")
+    mode.add_argument("--force", action="store_true", help="Replace existing files that differ")
     args = parser.parse_args()
-    folder = args.output_dir or (GALLERY if args.check else Path("gallery-output"))
+    languages = [args.lang or "en"]
+    if args.check and not args.lang and not args.output_dir:
+        languages = DIRECTORIES
     figures = [args.figure] if args.figure else FIGURES
     widths = [args.width] if args.width else WIDTHS
-    outputs = {folder / f"{name}-{mm}mm.svg": render(name, mm) for name in figures for mm in widths}
+    outputs = {}
+    for lang in languages:
+        folder = args.output_dir or DIRECTORIES[lang]
+        for name in figures:
+            for mm in widths:
+                outputs[folder / f"{name}-{mm}mm.svg"] = render(name, mm, lang)
     pending = {p: data for p, data in outputs.items() if not p.is_file() or p.read_bytes() != data}
     if args.check:
         for path in pending:
-            print(f"缺少或內容不同　{path}")
-        print(f"一致 {len(outputs)-len(pending)}/{len(outputs)}")
+            print(f"Missing or different: {path}")
+        print(f"Matched {len(outputs)-len(pending)}/{len(outputs)} SVGs")
         return int(bool(pending))
     for path in pending:
         if path.is_symlink() or (path.exists() and not args.force):
-            parser.error(f"保留現有檔案 {path}。請另選輸出目錄，或確認備份後加 --force。")
+            parser.error(f"Preserving {path}. Choose a different directory or back up your edits "
+                         "and use --force to replace regular files.")
     folder.mkdir(parents=True, exist_ok=True)
     for path, data in pending.items():
         path.write_bytes(data)
-    print(f"已寫入 {len(pending)} 張，內容相同 {len(outputs)-len(pending)} 張，位於 {folder}")
+    print(f"Wrote {len(pending)} SVGs in {folder}. Left {len(outputs)-len(pending)} unchanged.")
     return 0
 
 

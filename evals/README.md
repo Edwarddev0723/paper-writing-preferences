@@ -1,30 +1,28 @@
-# 繁中論文寫作的配對評估
+# Paired evaluation of Traditional Chinese writing
 
-[題庫](cases.jsonl) 含 50 則獨立撰寫的虛構情境。數字、引文編號與圖表均為題內材料，不能引用為研究證據。題庫、工具與單元測試本身不提供模型分數。未收集實際回答或未完成人工盲評時，相應結果為 `NOT_RUN`。
+The [50 synthetic cases](cases.jsonl) preserve the original Taiwanese prompts, required strings, and rubrics. Their numbers and citations are fictional. The [pilot report](PILOT.md) covers two earlier trials. The [six longer exercises](transfer.jsonl) use three criteria each and were scored separately. The commands here apply to the 50 short cases.
 
-[試評紀錄](PILOT.md)分開呈現兩輪盲評及其限制。下列命令適用於 50 題主題庫。另附的六題[長段落練習](transfer.jsonl)各有三個判準，依試評紀錄另行評讀。
+## Choose cases
 
-## 分組與選題
-
-| 類別 | 代碼 | 開發 | 公開預留 |
+| Category | Code | Development | Public regression |
 | --- | --- | ---: | ---: |
-| 學術語體 | A | 5 | 3 |
-| 避免防禦 | D | 4 | 1 |
-| 去冗 | R | 4 | 1 |
-| 緒論貢獻 | I | 3 | 2 |
-| 方法公式 | M | 4 | 2 |
-| 圖文 | F | 4 | 2 |
-| 引文 | C | 4 | 1 |
-| 數字 | N | 4 | 1 |
-| 跨章 | X | 2 | 1 |
-| 非目標觸發 | T | 1 | 1 |
-| 總計 | | 35 | 15 |
+| Academic register | A | 5 | 3 |
+| Removing defensive language | D | 4 | 1 |
+| Concision | R | 4 | 1 |
+| Introduction and contributions | I | 3 | 2 |
+| Methods and equations | M | 4 | 2 |
+| Figure and text agreement | F | 4 | 2 |
+| Citations | C | 4 | 1 |
+| Numbers | N | 4 | 1 |
+| Cross-chapter consistency | X | 2 | 1 |
+| Out-of-scope requests | T | 1 | 1 |
+| Total | | 35 | 15 |
 
-日常修訂使用 `development`。版本固定後另跑 `regression`，分開報告。預留題公開可讀，無法保證模型未見過。若據此修訂，記錄使用經過，後續只當回歸案例。評估泛化能力需要另外封存、獨立出題的測試集。
+Use `development` for iteration. Freeze the version before running `regression` and report the splits separately. Public cases may have been seen or used to revise the skill. A generalization claim requires independent, previously unseen tasks.
 
-## 收集實際回答
+## Collect responses
 
-在儲存庫根目錄使用 Python 3.9 以上與標準庫。以下先跑兩題，工作目錄建立在暫存區，請自行妥善保存需重現的紀錄。
+Run from the repository root with Python 3.9+ and its standard library. This example selects two cases and creates a temporary workspace. Preserve any records needed for reproducibility in private storage.
 
 ```sh
 python3 -B scripts/evaluate.py validate
@@ -33,9 +31,9 @@ work=$(mktemp -d)
 python3 -B scripts/evaluate.py prompts --ids A01,D01 > "$work/prompts.jsonl"
 ```
 
-1. 事前記錄兩個條件各自的版本、模型、生成參數、日期、題組及執行順序。若比較技能開關，除開關外固定其餘設定，確認對照組未載入技能。無法確認時寫明限制。
-2. 每題另開乾淨對話，只交付 `prompt` 內容。候選生成者不讀題庫、核對項、別組回答或評分表。保留第一次完整回覆，不手動修剪。工具只讀已收集的答案，不會連線或代跑模型。
-3. 每組各存一份 UTF-8 JSONL 到 `$work/first.jsonl`、`$work/second.jsonl`。每行只含 `id` 和 `answer`，例如 `{"id":"A01","answer":"此處置入實際完整回覆"}`。段落換行以 JSON 的 `\n` 表示。範例是格式說明，不可納入評估。空白、缺題、重複題號與額外欄位會拒收。
+1. Record both conditions, versions, model, decoding parameters, date, case IDs, and order before generation. If comparing use with non-use, hold the other settings fixed and check whether the control loaded the skill. Disclose any uncertainty.
+2. Start a fresh conversation for each case. Supply only the prompt and the assigned condition. Keep scoring keys, other responses, and the case bank out of the generator's context. Retain the complete first answer. The tools work offline on collected responses.
+3. Save one UTF-8 JSONL file per condition as `$work/first.jsonl` and `$work/second.jsonl`. Each line must contain exactly `id` and `answer`. Replace the placeholder in `{"id":"A01","answer":"<complete response>"}` with the actual text. Encode newlines as `\n`. Empty answers, missing or duplicate IDs, and extra fields fail validation.
 
 ```sh
 python3 -B scripts/evaluate.py check "$work/first.jsonl" --ids A01,D01
@@ -43,31 +41,33 @@ python3 -B scripts/evaluate.py check "$work/second.jsonl" --ids A01,D01
 python3 -B scripts/evaluate.py blind "$work/first.jsonl" "$work/second.jsonl" --out "$work/pair" --ids A01,D01
 ```
 
-`prompts`、`check` 和 `blind` 須選同一題組。省略 `--ids` 即取完整開發組。加 `--split regression` 取公開預留組，`--split all` 取全部。小樣本請註明題號，避免當成整套成績。
+Use the same selection for `prompts`, `check`, and `blind`. Omitting `--ids` selects the entire active split, which defaults to development. Use `--split regression` or `--split all` as needed. Name the IDs when reporting a subset.
 
-## 判讀機械檢查
+## Interpret literal checks
 
-- `keep` 是逐字保留項，`avoid` 是禁用片語。`check` 也會標出題外數值或方括號數字引文、整題照抄、跨題重複、只剩保留詞而無中文敘述等情形。C04 按指定欄位順序檢查表列，T 題去除前後空白再比對唯一輸出。
-- `flagged` 是有疑點的題數。機械檢查無法判定引文歸屬、數字對象、因果關係、文氣或圖面品質。即使兩個引文編號顛倒，字面檢查也可能沒有警示。題內已出現的錯誤數值、中文數字、符號正負與同義改寫需人工核對。T 題僅檢查輸出是否越界，技能實際觸發須另查載入紀錄。
-- 退出碼 `0` 代表命令正常完成，對 `check` 僅表示未偵測到上述疑點。退出碼 `1` 表示有警示或評分未完成，`2` 表示輸入或操作錯誤。有警示仍須保留原答進入盲評。若發現規則誤判，記錄原因並依同版規則對兩組重跑，切勿修飾原答。
+`keep` lists required strings and `avoid` lists forbidden ones. The checker also flags unfamiliar numbers or bracketed citations, echoed prompts, duplicate answers, and responses with no Chinese prose beyond the protected terms. C04 requires a table row in a specific order. T cases require an exact output after trimming outer whitespace. Actual skill activation needs separate host logs.
 
-## 匿名評分與彙總
+`flagged` counts cases with at least one warning. Swapped citation attribution, reversed causal direction, incorrect pairings of values with groups, signs, Chinese numerals, paraphrases, or incorrect figures can escape these checks. Review meaning and presentation separately.
 
-`blind` 要求新的輸出目錄，每題獨立隨機決定 A、B 對應。主辦者保管 `private.jsonl`，只給獨立評審 `review.jsonl` 與 `ratings.jsonl`。不要透露生成條件或機械檢查結果。回覆若自述工具或版本，可能破盲，另記限制。每次重抽順序可能不同，重現同次評量應保留原始三檔及填妥的副本。
+Exit code `0` signals success, `1` a flag or incomplete scoring, and `2` invalid input or usage. Keep flagged answers in the blind review. If a rule misfires, document why and rerun both arms with the same corrected rule. Never edit a collected answer to pass a check.
 
-評審另存 `rated.jsonl`，保留每行 `id` 與 `token`，分別填寫 A、B 物件。先獨立判讀兩側，再看差異。
+## Review blind pairs
 
-| 欄位 | 判準 |
+`blind` requires a new directory and randomizes A/B independently for each case. Keep `private.jsonl` private. Give the reviewer only `review.jsonl` and `ratings.jsonl`. Withhold condition labels and automated flags. Record any unblinding, including an answer mentioning its own tools. Retain the original three files and completed copy to reproduce the pairing.
+
+Save a copy as `rated.jsonl`. Preserve `id` and `token`. Judge A and B separately before comparing them.
+
+| Field | Decision |
 | --- | --- |
-| `hard` | JSON 布林值。符合題中限制、保留項、禁用項及該題 `hard` 才填 `true`。違反任何一項、未回答、杜撰資訊或只堆關鍵詞均填 `false`。 |
-| `scores` | 陣列內兩個整數依該題 `rubric` 的順序填寫。各項 0 分表示缺漏或相反，1 分表示部分達成且仍需具體修訂，2 分表示完整達成，可直接使用。即使違反硬性條件也逐項評。 |
-| `reason` | 用一句話引用該側的具體字句或指出缺漏，說明扣分或給分依據。 |
+| `hard` | Set the JSON Boolean to `true` only if the response meets all constraints, including `keep`, `avoid`, and the case's hard rule. Missing answers, invented facts, and keyword lists fail. |
+| `scores` | Supply two integers in rubric order. Use 0 for absent or wrong, 1 for partial with a concrete edit still needed, and 2 for ready to use. Score both criteria even after a hard failure. |
+| `reason` | Identify a phrase or omission that explains the rating in one sentence. |
 
 ```sh
 python3 -B scripts/evaluate.py summarize "$work/pair" "$work/rated.jsonl"
 ```
 
-- 上述命令預設由人給分。若使用代理評審，須在 `summarize` 加上 `--reviewer agent`。此時 `human` 保留 `NOT_RUN`，另以 `agent` 記錄狀態。
-- 原始空表會回報 `NOT_RUN`，只評部分回答為 `INCOMPLETE`，兩者均不產生分數。單側只填部分欄位或配對識別不符會拒收。識別碼將題目、回答、組別與私有隨機值綁定，可發現配對誤改，無法驗證評審身分。請勿混用開發期舊表與新版配對檔。
-- 全部填妥後才解盲。`first`、`second` 對應 `blind` 的兩個輸入順序。任一機械警示或 `hard=false` 使該側該題不計分。僅一側可計分則該側勝，兩側皆不可計分記 `both_blocked`。兩側皆可計分則比較兩項加總，同分記 `tie`。
-- `paired` 彙總逐題 `outcomes`。各側 `points / possible` 只涵蓋 `eligible` 題，每題最高 4 分。若分母為零則無可用成績。報告時並列題數、硬性失敗、警示、勝負、平手及雙方皆不可計分的題數。兩側分母可能不同，不能單憑總分判定優劣。多名評審分開彙總並列出分歧，保留每位評審原始評語。
+- The default reviewer is human. Add `--reviewer agent` for model ratings. This keeps `human` at `NOT_RUN` and reports `agent` separately.
+- A blank packet returns `NOT_RUN`. Partially rated packets return `INCOMPLETE`. Neither yields scores. A partially filled side or invalid pairing token is rejected. The token binds the case, responses, assignment, and private nonce. It cannot authenticate a reviewer.
+- After complete review, `first` and `second` correspond to the input order of `blind`. A literal flag or `hard=false` makes that side ineligible for that case. One eligible side wins by default. Two ineligible sides yield `both_blocked`. Otherwise the higher sum wins, with equal scores recorded as `tie`.
+- Report `paired` and case-level `outcomes` alongside counts, flags, and hard failures. Each arm's `points` and `possible` cover its own `eligible` cases, worth up to four points each. Denominators can differ. A zero denominator gives no score. Keep each reviewer's ratings separate and report disagreements.

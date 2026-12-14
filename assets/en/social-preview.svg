@@ -43,7 +43,7 @@
   </g>
   <path d="M66 554H1214" stroke="#C6D0D9" stroke-width="2.3"/>
   <g font-size="26" font-weight="700">
-    <text x="66" y="604" fill="#185A95">Writing in Traditional Chinese</text>
+    <text x="66" y="604" fill="#185A95">English and Traditional Chinese</text>
     <text x="1214" y="604" text-anchor="end" fill="#455769">Methods  ·  Equations  ·  Editable SVGs</text>
   </g>
 </svg>

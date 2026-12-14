@@ -1,45 +1,50 @@
-# 從研究筆記到方法章｜兩組室溫同為 24 °C，差別在哪裡？
+# From notes to methods | Two series end at 24 °C. What sets them apart?
 
-This worked example turns rough notes into a Traditional Chinese methods section with two figures and a calculation. All data are synthetic. The two sequences yield different model inputs, but the example provides no evidence of better predictions.
+[Traditional Chinese](zh-TW/from-notes.md)
 
-## Before｜合成案例的粗筆記
+This example turns rough notes into a methods section with two figures and a worked calculation. The synthetic readings show how the model inputs differ. Testing prediction accuracy would require a separate comparison.
 
-> 等間隔量三次。甲（A）22、23、24 °C，乙（B）26、25、24 °C。最後都是 24，一個往上、一個往下。想預測下一次會不會升溫。
+## Before | Rough notes
+
+> Three readings at equal intervals. A goes 22, 23, 24 °C. B goes 26, 25, 24 °C. Both end at 24. One's rising and the other's falling. Want to predict whether the next reading will be higher.
 >
-> 留第三筆，再把前後兩段溫差接上去，丟進邏輯斯迴歸。第四筆比第三筆高就標 1，其餘標 0。訓練用二元交叉熵，只調 w、b。加了溫差應該更準？還沒做比較。
+> Keep the third reading, append the two changes and feed all three numbers into logistic regression. Label it 1 if the fourth reading is higher than the third, 0 otherwise. Train with binary cross-entropy. Only adjust w and b. Maybe the changes improve accuracy? Haven't compared yet.
 
-## 貼給 Skill 的提示
+## Try the prompt
 
-在儲存庫根目錄開啟對話，將上面的筆記貼在這段提示後方。
+Start a conversation in the repository root. Paste the notes after this prompt.
 
 ```text
-$paper-writing-preferences 請把下方筆記改寫成繁體中文論文的方法小節。
-沿用 assets/gallery/ 的 02-overview-178mm.svg 和 04-train-infer-178mm.svg。
-先用甲、乙引出問題，再接總圖、圖說、公式和代入算例。第二張圖要交代
-哪些資料在預測時可取得、標註如何產生，以及哪些參數會更新。
-用 examples/evidence/observations.csv 核對數字。尚未做的比較留在稿外。
+$paper-writing-preferences Turn the notes below into a methods subsection in English.
+Use 02-overview-178mm.svg and 04-train-infer-178mm.svg from assets/en/.
+Introduce the problem with A and B, then give the overview, a caption, the
+equations and a worked calculation. Use the second figure to explain which
+inputs are available at prediction time, how the label is derived and which
+parameters change during training. Check the numbers against
+examples/evidence/observations.csv. Keep any comparisons still to be run
+outside the manuscript.
 ```
 
-## After｜方法章示範
+## After | Methods
 
-### 室溫變化的表示
+### Representing changes in room temperature
 
-例甲的室溫由 22 °C 逐次升至 24 °C，例乙則由 26 °C 逐次降至 24 °C。僅憑第三次讀值，無法區分兩例的變化方向。為預測下一次室溫是否上升，圖 1 所示的模型同時保留第三次讀值與前兩段溫差。
+In series A, the room temperature rose from 22 °C to 24 °C. In series B, it fell from 26 °C to 24 °C. The third reading alone cannot distinguish the two trends. To predict whether the next reading will be higher, the model in Figure 1 retains the third reading and the changes over the two preceding intervals.
 
 <picture>
-  <source media="(max-width: 560px)" srcset="../assets/gallery/02-overview-85mm.svg">
-  <img src="../assets/gallery/02-overview-178mm.svg" width="100%" alt="例甲的三次讀值分為兩路，一路保留第三次讀值，另一路計算兩段溫差，再串接為邏輯斯迴歸的輸入。">
+  <source media="(max-width: 560px)" srcset="../assets/en/02-overview-85mm.svg">
+  <img src="../assets/en/02-overview-178mm.svg" width="100%" alt="The model splits the readings in series A into two paths. One retains 24. The other computes two changes of +1. Logistic regression receives all three values.">
 </picture>
 
-**圖 1　室溫變化的預測架構。** 上方分支保留本次室溫 $x_3$，下方分支由差分模組 $D$ 計算相鄰讀值的溫差。圖中以例甲示範，室溫與溫差的單位均為 °C。
+**Figure 1. Predicting a rise in room temperature.** The upper branch retains the current temperature $x_3$. In the lower branch, the differencing module $D$ computes the changes between consecutive readings. The figure shows series A. Both temperatures and changes are in °C.
 
-令 $x=(x_1,x_2,x_3)$ 為按時間排列的三次等間隔讀值。每段溫差以後一次讀值減去前一次讀值，故正值表示升溫，負值表示降溫。差分模組的輸出為
+Let $x=(x_1,x_2,x_3)$ denote three readings taken at equal intervals, in chronological order. Subtracting the earlier reading from the later one gives a positive value for a rise and a negative value for a fall. The differencing module returns
 
 $$
 d = D(x) = (d_1,d_2) = (x_2-x_1,\ x_3-x_2).
 $$
 
-將第三次讀值與兩段溫差依序串接為 $z=(x_3,d_1,d_2)$。分別代入例甲（A）與例乙（B）的讀值可得
+Concatenating the third reading and the two changes gives $z=(x_3,d_1,d_2)$. Substituting the readings for A and B yields
 
 $$
 z_A = (24,\ 23-22,\ 24-23) = (24,+1,+1),
@@ -49,45 +54,47 @@ $$
 z_B = (24,\ 25-26,\ 24-25) = (24,-1,-1).
 $$
 
-兩例的末次室溫均為 24 °C，加入兩段相鄰溫差後，兩例的輸入表示不同。邏輯斯迴歸以權重 $w$ 與偏差 $b$ 計算下一次升溫的機率 $p$。
+Both series end at 24 °C. Including the two temperature changes gives the model a different input for each series.
+
+Logistic regression uses weights $w$ and bias $b$ to estimate the probability $p$ that the next reading will be higher.
 
 $$
 p = \sigma(w^\top z+b), \qquad \sigma(t) = \frac{1}{1+e^{-t}}.
 $$
 
-若兩段溫差的權重均為零，模型只依第三次讀值預測，兩例便會得到相同的升溫機率。
+If both changes have zero weight, the prediction depends only on the third reading. The model then assigns the same probability to both series.
 
-### 訓練與推論
+### Training and inference
 
-取得第三次讀值時，模型即可計算 $p$。第四次讀值 $x_4$ 用於事後判定是否升溫。如圖 2 所示，兩個階段使用相同的差分與串接運算，只有訓練階段需要標註。
+The model can compute $p$ as soon as the third reading arrives. The fourth reading $x_4$ determines whether the temperature subsequently rose. As Figure 2 shows, training and inference use the same differencing and concatenation steps. Only training requires a label.
 
 <picture>
-  <source media="(max-width: 560px)" srcset="../assets/gallery/04-train-infer-85mm.svg">
-  <img src="../assets/gallery/04-train-infer-178mm.svg" width="100%" alt="訓練時由預測機率與標註計算損失，推論時固定模型參數並輸出升溫機率。">
+  <source media="(max-width: 560px)" srcset="../assets/en/04-train-infer-85mm.svg">
+  <img src="../assets/en/04-train-infer-178mm.svg" width="100%" alt="Training uses the predicted probability and the label to compute the loss. At inference the model keeps its parameters fixed and returns the probability of a rise.">
 </picture>
 
-**圖 2　升溫預測的訓練與推論流程。**（a）訓練時由 $p$ 與標註 $y$ 計算損失 $L$，僅更新 $w$ 與 $b$。（b）推論時固定已學得的參數。實線表示資料流，虛線表示標註路徑。
+**Figure 2. Training and inference for predicting a rise in temperature.** (a) Training computes the loss $L$ from $p$ and the label $y$ and updates only $w$ and $b$. (b) Inference keeps the learned parameters fixed. Solid arrows show data flow. The dashed arrow carries the label.
 
-若 $x_4 > x_3$，則標註 $y=1$。室溫持平或下降時，$y=0$。單筆樣本的二元交叉熵為
+If $x_4 > x_3$, the label is $y=1$. If the temperature stays the same or falls, $y=0$. The binary cross-entropy loss for one training example is
 
 $$
 L = -y\log p - (1-y)\log(1-p).
 $$
 
-例如，第四次與第三次讀值相等時，該筆樣本的損失為 $-\log(1-p)$。推論時僅使用前三次讀值，無須等待第四次觀測。
+For example, when the fourth reading equals the third, the loss is $-\log(1-p)$. At inference, the model uses only the first three readings and can return a prediction before the fourth arrives.
 
-## 稿外核對｜證據支持到哪裡？
+## Outside the manuscript | What do the records support?
 
-[合成資料](evidence/observations.csv)第 2、3 行可重算兩組溫差。[證據表](evidence/map.json)的 `C-01` 將這兩行對應至[示例文稿](evidence/draft.md)第 3 行，僅支持兩例的輸入表示不同。資料未提供第四次讀值、模型參數或預測結果，無法據此判斷哪一例的升溫機率較高。
+Recompute both pairs of changes from lines 2 and 3 of the [synthetic data](evidence/observations.csv). Entry `C-01` in the [evidence map](evidence/map.json) links those lines to line 3 of the [sample draft](evidence/draft.md). They support the claim that the two input vectors differ. The file contains no fourth readings, fitted parameters or predictions, so it cannot tell us which series has the higher predicted probability.
 
-若要檢驗加入溫差能否提高預測準確度，需在相同資料切分下，分別訓練僅使用第三次讀值的基準模型與加入溫差的模型，再以相同測試樣本及判定規則比較。此項比較尚未執行。
+To test whether the changes improve accuracy, train two models on the same data split. Give the baseline only the third reading and the full model all three features. Compare them on the same test cases with the same decision rule. This comparison has yet to be run.
 
-從儲存庫根目錄執行下列檢查。
+Run these checks from the repository root.
 
 ```sh
 python3 scripts/check_evidence.py examples/evidence/map.json
-python3 scripts/render_gallery.py --check --figure 02-overview --width 178
-python3 scripts/render_gallery.py --check --figure 04-train-infer --width 178
+python3 scripts/render_gallery.py --lang en --check --figure 02-overview --width 178
+python3 scripts/render_gallery.py --lang en --check --figure 04-train-infer --width 178
 ```
 
-`LINKS_INTACT` 表示證據表中的核對狀態、引文位置與檔案雜湊符合要求。檢查範圍限於表內記錄，語意仍須人工核對。後兩項各比對一張 SVG 的重建內容。其他欄寬與圖說見[圖庫](../references/gallery.md)。
+`LINKS_INTACT` means the recorded review status, quoted lines and file hashes pass the checks for entries in the map. A reader still needs to judge whether the sources support the claim. Each of the last two commands compares one SVG with its regenerated version. See the [gallery](../references/gallery.md) for other widths and captions.

@@ -8,4 +8,4 @@ Start with one failure that a new writer could reproduce. Include the smallest o
 4. Run `python3 -B scripts/verify_release.py` from a clean checkout. For figure changes, inspect the SVG at 85, 150 and 178 mm and in grayscale. Report the Python version, OS, commands and any untested formats.
 5. Review the full staged diff. Keep all private examples out of commits. Contributions must be original or licensed for distribution under this project's [MIT terms](LICENSE).
 
-歡迎使用臺灣繁體中文。若提出文風修改，請附最短原創例句、修改後的句子及不宜套用的反例。同樣忠實時優先採用較自然的短句。請將研究事實與寫作偏好分開。
+Write the skill instructions and guides in English. Traditional Chinese contributions are welcome for language examples. For a style change, show a short original passage, a revision, and a counterexample where the rule should stay silent. Prefer a natural, shorter sentence when both options are equally faithful. Keep research facts separate from editorial preferences.

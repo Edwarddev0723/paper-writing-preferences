@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="150mm" height="64.91111mm" viewBox="0 0 425.19685 184" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">Ablation study design for the two temperature changes</title>
+  <desc id="description">All four variants in this synthetic example use the latest reading. They also use both changes, one change or neither. Each model is retrained with the same data split and evaluation procedure. No results are shown.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="features">
+    <text x="12" y="18" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">Variant</text>
+    <text x="182.585" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">x₃</text>
+    <text x="182.585" y="33" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Last reading</text>
+    <text x="275.63" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">d₁</text>
+    <text x="275.63" y="33" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">x₂ − x₁</text>
+    <text x="368.675" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">d₂</text>
+    <text x="368.675" y="33" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">x₃ − x₂</text>
+    <polyline points="9.00,42.00 416.20,42.00" fill="none" stroke="#202B38" stroke-width="0.85" />
+  </g>
+  <g id="variant-1">
+    <rect x="9" y="43" width="407.197" height="24" rx="0" fill="#EDF5FD" />
+    <text x="12" y="58" text-anchor="start" font-size="9" font-weight="700" fill="#185A95">Full model</text>
+    <circle cx="182.585" cy="55" r="3.4" fill="#185A95" />
+    <circle cx="275.63" cy="55" r="3.4" fill="#185A95" />
+    <circle cx="368.675" cy="55" r="3.4" fill="#185A95" />
+    <polyline points="9.00,67.00 416.20,67.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="variant-2">
+    <text x="12" y="83" text-anchor="start" font-size="9" font-weight="400" fill="#202B38">Remove d₁</text>
+    <circle cx="182.585" cy="80" r="3.4" fill="#202B38" />
+    <polyline points="271.63,80.00 279.63,80.00" fill="none" stroke="#455769" stroke-width="1.3" />
+    <circle cx="368.675" cy="80" r="3.4" fill="#202B38" />
+    <polyline points="9.00,92.00 416.20,92.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="variant-3">
+    <text x="12" y="108" text-anchor="start" font-size="9" font-weight="400" fill="#202B38">Remove d₂</text>
+    <circle cx="182.585" cy="105" r="3.4" fill="#202B38" />
+    <circle cx="275.63" cy="105" r="3.4" fill="#202B38" />
+    <polyline points="364.67,105.00 372.67,105.00" fill="none" stroke="#455769" stroke-width="1.3" />
+    <polyline points="9.00,117.00 416.20,117.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="variant-4">
+    <text x="12" y="133" text-anchor="start" font-size="9" font-weight="400" fill="#202B38">Baseline</text>
+    <circle cx="182.585" cy="130" r="3.4" fill="#202B38" />
+    <polyline points="271.63,130.00 279.63,130.00" fill="none" stroke="#455769" stroke-width="1.3" />
+    <polyline points="364.67,130.00 372.67,130.00" fill="none" stroke="#455769" stroke-width="1.3" />
+    <polyline points="9.00,142.00 416.20,142.00" fill="none" stroke="#202B38" stroke-width="0.85" />
+  </g>
+  <g id="legend">
+    <text x="212.598" y="161" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Dots mark included features. Dashes mark omissions. Retrain each model. Keep the split and evaluation fixed.</text>
+    <text x="212.598" y="177" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">This table shows the study design only.</text>
+  </g>
+</svg>

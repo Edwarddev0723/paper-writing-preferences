@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="85mm" height="77.61111mm" viewBox="0 0 240.94488 220" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">How the predicted probability and label determine the loss</title>
+  <desc id="description">In these synthetic examples, logistic regression estimates the probability p of a rise from the first three readings. If x₄ exceeds x₃, y is 1. Otherwise y is 0. Training uses binary cross-entropy L to update only w and b.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="prediction">
+    <text x="60.236" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">Prediction</text>
+    <text x="60.236" y="35" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">p = σ(wᵀz + b)</text>
+    <text x="60.236" y="51" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">First three readings only</text>
+  </g>
+  <g id="supervision">
+    <text x="180.709" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#92400E">Observed label</text>
+    <text x="180.709" y="35" text-anchor="middle" font-size="9" font-weight="400" fill="#92400E">y = 1 if x₄ &gt; x₃</text>
+    <text x="180.709" y="51" text-anchor="middle" font-size="8" font-weight="400" fill="#92400E">y = 0 otherwise</text>
+  </g>
+  <g id="binary-cross-entropy">
+    <polyline points="60.24,59.00 60.24,72.00 93.47,72.00 93.47,77.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="93.47,81.00 95.87,76.00 91.07,76.00" />
+    <polyline points="180.71,59.00 180.71,72.00 147.47,72.00 147.47,77.00" fill="none" stroke="#92400E" stroke-width="1.2" stroke-dasharray="4 2" />
+    <polygon fill="#92400E" points="147.47,81.00 149.87,76.00 145.07,76.00" />
+    <rect x="62.472" y="83" width="116" height="38" rx="3" fill="#FCF3EC" stroke="#92400E" stroke-width="1.2" />
+    <text x="120.472" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#92400E">Binary cross-entropy L</text>
+    <text x="120.472" y="114" text-anchor="middle" font-size="8" font-weight="400" fill="#92400E">Update only w and b</text>
+  </g>
+  <g id="conditional-loss">
+    <polyline points="120.47,121.00 120.47,143.00 60.24,143.00 60.24,155.00" fill="none" stroke="#92400E" stroke-width="0.85" />
+    <polyline points="120.47,143.00 180.71,143.00 180.71,155.00" fill="none" stroke="#92400E" stroke-width="0.85" />
+    <text x="60.236" y="170" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">Example A · y = 1</text>
+    <text x="60.236" y="187" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">L = −log p</text>
+    <text x="180.709" y="170" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">Example B · y = 0</text>
+    <text x="180.709" y="187" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">L = −log(1 − p)</text>
+  </g>
+  <g id="legend">
+    <text x="120.472" y="211" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">The dashed arrow carries the label y.</text>
+  </g>
+</svg>

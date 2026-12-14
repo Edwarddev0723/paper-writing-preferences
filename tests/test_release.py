@@ -63,6 +63,24 @@ class ReleaseTest(unittest.TestCase):
                     ["26", "25", "22", "23", "24"],
                 )
 
+    def test_english_skill_and_localized_examples(self):
+        for path, content in self.bundle.items():
+            if path in {
+                "SKILL.md",
+                "agents/openai.yaml",
+                "examples/from-notes.md",
+                "evals/README.md",
+                "evals/PILOT.md",
+            } or path.startswith(("references/", "assets/en/", "examples/evidence/")):
+                with self.subTest(path=path):
+                    self.assertNotRegex(content.decode(), r"[\u3400-\u9fff]")
+        for path in ("examples/zh-TW/edits.md", "examples/zh-TW/from-notes.md"):
+            self.assertRegex(self.bundle[path].decode(), r"[\u3400-\u9fff]")
+        guide = self.bundle["SKILL.md"].decode()
+        for path in vr.FILES:
+            if path.startswith("references/"):
+                self.assertIn(f"({path})", guide)
+
     def test_links_and_redirection(self):
         for name, content in self.bundle.items():
             p = self.base / name
@@ -76,6 +94,11 @@ class ReleaseTest(unittest.TestCase):
             vr.inspect(self.base)
         file.write_text(
             '<picture><source media="(max-width: 560px)" srcset="missing.svg"></picture>'
+        )
+        with self.assertRaisesRegex(ValueError, "Unpackaged"):
+            vr.inspect(self.base)
+        file.write_text(
+            '<a href="missing.md"><img src="assets/social-preview.svg"></a>'
         )
         with self.assertRaisesRegex(ValueError, "Unpackaged"):
             vr.inspect(self.base)

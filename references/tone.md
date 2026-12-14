@@ -1,35 +1,44 @@
-# 精修時的刪改順序
+# Make the smallest edit that preserves the claim
 
-先把一句話還原成可核對的關係。誰或哪個量、在何條件下、發生什麼變化。再看原文有沒有提供主詞。最後才調順語序。
+Identify the subject or quantity, the conditions, and what changed. Check whether the source identifies the actor. Polish the wording only after these facts are clear.
 
-## 六組最小修改
+## Revise one sentence
 
-| 初稿 | 精修 | 必須保留的事實 |
+Use the [six before-and-after examples in Traditional Chinese](../examples/zh-TW/edits.md#six-minimal-edits) for wording. Apply these checks to the source at hand.
+
+| Draft problem | Minimal edit | Evidence check |
 | --- | --- | --- |
-| 我們就先來看一下兩邊到底差在哪裡。 | 兩種方案的差異在於校正時機。 | 只有原文明載校正時機不同，才能補出這個差異，否則刪去引導句 |
-| 每隔五分鐘就會量一次，這個步驟非常重要。 | 每五分鐘量測一次。 | 量測者不明時，勿加「系統自動」或「研究人員」 |
-| 藉由候選項目之篩選作業的執行以達成精簡之目的。 | 篩選候選項目。 | 若有實際保留條件，直接寫條件，避免補造目的 |
-| 為避免任何人質疑結果，必須強調我們沒有證明其他季節也可以。 | 此次評估涵蓋冬季樣本。 | 需先確認季節範圍。若結論涉及跨季節適用性，保留尚缺的比較 |
-| 兩邊的正確率都一樣，所以兩種方法完全沒有差。 | 兩種方法的正確率相同。 | 指標相等不代表個案相同，也不構成統計等效 |
-| 如果讀數達到 5 就記錄，正好是 5 也要算進去。 | 讀數大於或等於 5 時即予記錄。 | 含等號的門檻不可改為「超過」 |
+| Conversational lead-in | State the difference directly. | Name the timing of calibration only if the source identifies it. Otherwise delete the lead-in. |
+| Unknown actor | Keep the measurement interval. | Leave the actor unspecified unless the source identifies a person or an automatic process. |
+| Stacked nouns | Use a concrete verb such as "filter." | Include the retention rule if known. Avoid inventing a purpose. |
+| Defensive caveat | State the season covered by the evaluation. | Verify the season. Keep the missing comparison visible if the claim concerns other seasons. |
+| Overgeneralization | State that the accuracies match. | Equal accuracy leaves individual outcomes and statistical equivalence unresolved. |
+| Repetitive threshold | Write "at least 5" for an inclusive lower bound of 5. | Test a reading of exactly 5. "Above 5" would exclude it. |
 
-## 怎麼知道已經改夠
+### Examples in English
 
-- 首句已指出核心差異時，刪去泛稱重要性的前言。兩句都說明同一個目的時，保留有對象和條件的一句。
-- 一段只需一次完整定義。後文直接用既定名詞，避免把「採用」「使用」「導入」輪換成三個看似不同的操作。
-- 同一句中若有兩個模型或兩個分母，寧可重複一次專名。短句中的「其」「此值」須能唯一指回對象。
-- 「僅」「必然」「首次」「顯著」「皆」「避免」「導致」「最佳」會改變命題強度。依來源逐一核對，原文明定唯一、全稱或邊界時也不能任意弱化。
-- 不把必要限制藏進附註。若一項反例會改變結論，在相應主張旁說清楚，刪去作者為何需要自辯的話。
-- 最後做最小差異檢查。若修改只增加字數、轉折或抽象名詞，恢復直接說法。若改動了主體、判定範圍或因果方向，回到材料重寫。
+| Draft | Revision | Why |
+| --- | --- | --- |
+| We should point out again, so nobody misunderstands the results, that we used summer observations only. | The analysis covers observations collected in summer. | The season determines the scope of the result. |
+| A measurement takes place every five minutes, which is very important. | Measurements are taken every five minutes. | The source gives the interval but leaves the operator unspecified. |
+| Both models reached 85% accuracy, so they must have made the same mistakes. | Both models achieved 85% accuracy. | Identifying shared errors requires paired predictions. |
 
-## 同一句話放在不同位置
+## Fit the surrounding text
 
-章首若直接寫「兩組的平均值相同」，讀者還不知道這件事為何重要。若材料支持，可寫「兩組的平均值相同，超過警戒值的次數卻不同。僅比較平均值會遺漏短暫的高溫事件。」
+At a chapter opening, explain why a difference matters. If the evidence supports it, show how two groups with equal means can have different counts of readings above a warning threshold. A mean alone can hide brief high temperatures.
 
-若節名已是「高溫事件的計次規則」，開頭直接寫「溫度連續三次高於警戒值時，記為一次事件」。只有研究確實採用這項規則時才沿用數字。再補一句「本節介紹如何計算高溫事件」會重複節名。
+Under a heading that already names the counting rule, start with the rule. Give the number of consecutive readings and the threshold only if documented. See the [two openings](../examples/zh-TW/edits.md#placement).
 
-## 保留能重做判定的字
+## Keep the decision reproducible
 
-- 讓讀者能由一句話還原群組。若資料按地點與月份拆開，寫「分別計算各站每月的中位數」。只寫「計算月中位數」會遺漏站點，不同站點可能被合併。
-- 式後選一個會改變判斷的情形解釋運算。累加淨值時，正負項可互相抵銷。取絕對值後再加總則無此性質。若符號方向未定義，先交代可確定的數學關係，不為符號附加物理方向。
-- 逐字校對門檻、時間窗、等號和否定詞。能由同一式推出的含義可直接說明。只有改動其中一項才會出現的結果，務必保留該條件。
+- Preserve each grouping variable. "Compute the monthly median for each station" keeps stations separate. "Compute the monthly median" leaves pooling ambiguous.
+- After an equation, explain one consequence that changes the interpretation. Positive and negative terms can cancel in a signed sum. Summing absolute values prevents cancellation. Assign a physical direction to a sign only if the source defines it.
+- Check thresholds, time windows, equality, and negation word by word. State direct mathematical consequences plainly. If a consequence requires changing a condition, include that condition.
+
+## Know when to stop
+
+- Cut generic statements of importance once the difference is clear. When two sentences give the same purpose, keep the one that names the object and conditions.
+- Define a term once per paragraph at most. Reuse it consistently. Repeat the name of a model or denominator when a pronoun could refer to either of two candidates.
+- Check words that express exclusivity, certainty, novelty, significance, universality, prevention, causation, or optimality. Preserve the strength of a documented claim in either direction. See [word choices in Taiwan](../examples/zh-TW/edits.md#scholarly-usage).
+- Keep exceptions that change the conclusion beside the claim, even if the draft relegates them to a footnote. Cut defensive phrasing.
+- Compare the revision with the source. Undo changes that add only length, transitions, or abstract nouns. If the actor, scope, or causal direction changed, return to the evidence and revise again.

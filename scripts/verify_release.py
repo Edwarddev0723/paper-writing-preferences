@@ -18,19 +18,20 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "paper-writing-preferences"
-VERSION = "1.0.0"
+VERSION = "Unreleased"
 FILES = set(
     """
 .gitignore CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.zh-TW.md
 RELEASE.md SECURITY.md SKILL.md agents/openai.yaml
 assets/cover-mobile.svg assets/en/cover-mobile.svg assets/en/social-preview.svg
-assets/en/02-overview-85mm.svg assets/en/02-overview-178mm.svg
-assets/en/04-train-infer-85mm.svg assets/en/04-train-infer-178mm.svg
+assets/en/header-alignment.svg assets/en/overview-detail.svg
+assets/gallery/labels.zh-TW.json
 assets/gallery/paper-palette.yaml assets/profile.example.json
 assets/header-alignment.svg assets/overview-detail.svg assets/social-preview.svg
 evals/README.md evals/cases.jsonl evals/transfer.jsonl evals/PILOT.md
 examples/evidence/README.md examples/evidence/map.json
 examples/evidence/draft.md examples/evidence/observations.csv examples/from-notes.md
+examples/zh-TW/edits.md examples/zh-TW/from-notes.md
 references/evidence.md references/figures.md references/format.md
 references/gallery.md references/preferences.md references/tone.md
 references/worked-example.md references/writing.md
@@ -41,7 +42,8 @@ tests/test_inspect_docx.py tests/test_release.py tests/test_review.py
 """.split()
 )
 FILES.update(
-    f"assets/gallery/{fig}-{width}mm.svg"
+    f"assets/{folder}/{fig}-{width}mm.svg"
+    for folder in ("en", "gallery")
     for fig in (
         "01-pair",
         "02-overview",
@@ -76,7 +78,7 @@ def inspect(root):
         if name.endswith(".md"):
             links = re.findall(r"\]\(([^)\s]+)\)", content)
             links += re.findall(
-                r'<(?:img|source)\s[^>]*?\bsrc(?:set)?="([^"]+)"', content
+                r'<(?:a|img|source)\s[^>]*?\b(?:href|src|srcset)="([^"]+)"', content
             )
             for link in links:
                 if link.startswith(("https://", "#")):

@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- Rewrote the skill entry point, Codex interface, eight reference guides, and evaluation documentation in English. Manuscripts keep their language unless the author requests translation.
+- Added an English walkthrough and two full-width examples. The original Traditional Chinese walkthrough and editorial pairs are available in `examples/zh-TW/`.
+- The gallery now generates English by default. Use `--lang zh-TW` for the original Traditional Chinese diagrams. Running `--check` without a custom output directory or language verifies both sets of 24 SVGs.
 - Matched the cover, architecture diagram and training/inference diagram to each README language, with single-column diagrams for small screens.
+- Added English figure, table, and equation references to the protected-text check.
 - Added a bilingual introduction, a social preview and a complete worked example on the default branch. The v1.0.0 archive remains unchanged.
 
 ## 1.0.0

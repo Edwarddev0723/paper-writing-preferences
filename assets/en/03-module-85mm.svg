@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="85mm" height="109.36111mm" viewBox="0 0 240.94488 310" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">How module D computes consecutive temperature changes</title>
+  <desc id="description">For each synthetic series, module D subtracts the previous reading from the next one. The changes are +1 and +1 °C in example A and −1 and −1 °C in example B.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="divider">
+    <polyline points="8.00,155.00 232.94,155.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="differences-1">
+    <text x="120.472" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(a) Example A · Module D (°C)</text>
+    <rect x="10" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="34" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁ = 22</text>
+    <rect x="96.472" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="120.472" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂ = 23</text>
+    <rect x="182.945" y="29" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="206.945" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃ = 24</text>
+    <polyline points="34.00,53.00 63.90,72.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="67.24,75.00 64.39,70.24 61.74,74.24" />
+    <polyline points="120.47,53.00 90.57,72.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="87.24,75.00 92.73,74.24 90.08,70.24" />
+    <text x="77.236" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₁ = x₂ − x₁</text>
+    <text x="77.236" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">23 − 22 = +1</text>
+    <polyline points="120.47,53.00 150.37,72.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="153.71,75.00 150.86,70.24 148.21,74.24" />
+    <polyline points="206.94,53.00 177.04,72.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="173.71,75.00 179.20,74.24 176.55,70.24" />
+    <text x="163.709" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₂ = x₃ − x₂</text>
+    <text x="163.709" y="104" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">24 − 23 = +1</text>
+    <polyline points="77.24,112.00 77.24,119.00 163.71,119.00 163.71,112.00" fill="none" stroke="#185A95" stroke-width="0.85" />
+    <text x="120.472" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">d = (+1, +1)</text>
+  </g>
+  <g id="differences-2">
+    <text x="120.472" y="171" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(b) Example B · Module D (°C)</text>
+    <rect x="10" y="184" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="34" y="199" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₁ = 26</text>
+    <rect x="96.472" y="184" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="120.472" y="199" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₂ = 25</text>
+    <rect x="182.945" y="184" width="48" height="23" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="206.945" y="199" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">x₃ = 24</text>
+    <polyline points="34.00,208.00 63.90,227.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="67.24,230.00 64.39,225.24 61.74,229.24" />
+    <polyline points="120.47,208.00 90.57,227.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="87.24,230.00 92.73,229.24 90.08,225.24" />
+    <text x="77.236" y="244" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₁ = x₂ − x₁</text>
+    <text x="77.236" y="259" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">25 − 26 = −1</text>
+    <polyline points="120.47,208.00 150.37,227.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="153.71,230.00 150.86,225.24 148.21,229.24" />
+    <polyline points="206.94,208.00 177.04,227.79" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="173.71,230.00 179.20,229.24 176.55,225.24" />
+    <text x="163.709" y="244" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">d₂ = x₃ − x₂</text>
+    <text x="163.709" y="259" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">24 − 25 = −1</text>
+    <polyline points="77.24,267.00 77.24,274.00 163.71,274.00 163.71,267.00" fill="none" stroke="#185A95" stroke-width="0.85" />
+    <text x="120.472" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">d = (−1, −1)</text>
+  </g>
+</svg>

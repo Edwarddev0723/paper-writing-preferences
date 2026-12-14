@@ -6,8 +6,8 @@
       "draft": {
         "file": "draft.md",
         "line": 3,
-        "text": "兩例的末次室溫均為 24 °C，加入兩段相鄰溫差後，兩例的輸入表示不同。",
-        "sha256": "49c171cae73469d86d47161ed86de9ac73a74956ed50a2538f5d43ed9e0857f5"
+        "text": "Both series end at 24 °C. Including the two temperature changes gives the model a different input for each series.",
+        "sha256": "4b0c7933ebf790fde43c99c816b90573accca19430444e69321e00c88fcbfc57"
       },
       "sources": [
         {
@@ -23,9 +23,9 @@
           "sha256": "a92908053f3b8e02bd158ca7f2462eef3bb85b7ecf648d39c8ee7ee7dec35c04"
         }
       ],
-      "scope": "限於兩個虛構案例的輸入表示。",
+      "scope": "Only the input vectors for these two synthetic records are compared.",
       "state": "reviewed",
-      "countercheck": "若兩項溫差所對應的權重都為零，兩例仍能得到相同的預測。未主張預測較準。"
+      "countercheck": "If both change coefficients are zero, the two predictions can still coincide. These records do not establish forecast accuracy."
     }
   ]
 }

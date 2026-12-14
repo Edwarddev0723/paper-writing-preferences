@@ -1,0 +1,71 @@
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="178mm" height="81.88mm" role="img" aria-labelledby="title description">
+  <title id="title">Two branches and the operations inside branch B</title>
+  <desc id="description">Branch B computes weights from the output a of branch A, applies them elementwise to the shared representation z and maps the result to b. Dashed paths supply the training loss. Only branch B updates.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 4 L0 8Z" fill="#202B38"/>
+    </marker>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#202B38}
+      .title {font-size:20px; font-weight:700; text-anchor:start}
+      .sub {font-size:16px}
+      .target {font-weight:700; fill:#185A95}
+      .outline {stroke:#63778D; stroke-width:1.7; fill:#FFFFFF}
+      .focus {stroke:#185A95; stroke-width:2.3; fill:#EDF5FD}
+      .arrow {stroke:#202B38; stroke-width:2.2; fill:none; marker-end:url(#tip)}
+      .train {stroke-dasharray:7 5}
+    </style>
+  </defs>
+  <rect width="1000" height="460" fill="#FFFFFF"/>
+  <g id="overview">
+    <text class="title" x="18" y="29">(a) Two-branch architecture</text>
+    <path class="arrow train" d="M745 22H800"/>
+    <text class="sub" x="890" y="28">Training loss only</text>
+    <text x="54" y="102">Input x</text>
+    <path class="arrow" d="M92 96H130"/>
+    <rect class="outline" x="132" y="60" width="153" height="72" rx="8"/>
+    <text x="208.5" y="90">Feature extractor</text>
+    <text class="sub" x="208.5" y="115">Frozen</text>
+    <path class="arrow" d="M285 96H401"/>
+    <text x="344" y="82">z</text>
+    <rect class="outline" x="403" y="60" width="131" height="72" rx="8"/>
+    <text x="468.5" y="90">Branch A</text>
+    <text class="sub" x="468.5" y="115">Frozen</text>
+    <path class="arrow" d="M534 96H637"/>
+    <text x="585" y="82">a</text>
+    <path class="arrow" d="M344 96V173H637"/>
+    <circle cx="344" cy="96" r="4.2" fill="#202B38"/>
+    <text x="585" y="161">z</text>
+    <rect class="focus" x="639" y="60" width="135" height="141" rx="8"/>
+    <text class="target" x="706.5" y="113">Branch B</text>
+    <text class="sub" x="706.5" y="140">Trainable</text>
+    <text class="sub" x="706.5" y="167">See (b)</text>
+    <path class="arrow" d="M774 96H844"/>
+    <text x="896" y="102">Output b</text>
+    <path class="arrow train" d="M896 115V149"/>
+    <text x="896" y="177">Loss L</text>
+    <path class="arrow train" d="M896 210V188"/>
+    <text class="sub" x="896" y="232">Target b*</text>
+  </g>
+  <g id="branch-b">
+    <text class="title" x="18" y="260">(b) Inside branch B</text>
+    <rect class="focus" x="207" y="283" width="567" height="164" rx="8"/>
+    <text x="86" y="333">A’s output a</text>
+    <path class="arrow" d="M160 327H243"/>
+    <rect class="outline" x="245" y="301" width="144" height="52" rx="8"/>
+    <text x="317" y="334">Weight map g</text>
+    <path class="arrow" d="M389 327H501V356"/>
+    <text x="443" y="315">w</text>
+    <text x="86" y="392">Shared input z</text>
+    <path class="arrow" d="M160 386H473"/>
+    <circle class="outline" cx="501" cy="386" r="26"/>
+    <circle cx="501" cy="386" r="5.5" fill="#202B38"/>
+    <text class="sub" x="501" y="435">Elementwise product</text>
+    <path class="arrow" d="M527 386H617"/>
+    <text x="573" y="374">u</text>
+    <rect class="outline" x="619" y="360" width="120" height="52" rx="8"/>
+    <text x="679" y="393">Map h</text>
+    <path class="arrow" d="M739 386H844"/>
+    <text x="896" y="392">Output b</text>
+  </g>
+</svg>

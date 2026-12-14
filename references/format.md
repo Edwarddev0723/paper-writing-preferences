@@ -1,52 +1,49 @@
-# 審查與版式
+# Manuscript review and layout
 
-## 先區分文體與格式
+## Identify the governing format
 
-1. 確認交付對象、學位論文或投稿版、文稿語言、目前版號及適用範本。指定規範優先於以下起稿值。若正式規範與要求互相牴觸，保留指定範圍並明列差異。
-2. 有既有稿件時，先辨認正文、章節標題、圖表題名、公式與參考文獻的實際樣式。沿用同一套標點、編號、縮排、用詞與交叉引用機制。不同文類不要直接互套版面。
-3. 中文學位論文缺少範本時，可先使用以下排法。這些是可調整的起稿偏好，不能作為學校或期刊的合規證明。
+Check the audience, language, version, and target template. Distinguish a thesis from a conference submission. Use the current requirements for that venue or institution. If they conflict with a requested change, explain the discrepancy and stay within scope.
 
-| 項目 | 起稿偏好 |
+For an existing manuscript, identify the actual styles of body paragraphs, headings, captions, equations, and references. Preserve its punctuation, numbering scheme, indentation, terms, and cross-reference mechanism.
+
+If a Traditional Chinese thesis has no template, the following settings provide a starting point. They carry no institutional approval.
+
+| Element | Drafting preference |
 | --- | --- |
-| 紙面 | A4、單欄、白底黑字。頁邊距、裝訂邊、頁碼由正式規範決定 |
-| 正文 | 中文標楷體，西文與數字 Times New Roman，12 pt，1.5 倍行距，左右對齊，段首縮排兩個中文字。缺字型時先說明替代方案 |
-| 標題 | 章另起頁並置中，節與小節靠左，依層級區分字級與粗細。標題連同後一段，避免孤立在頁尾 |
-| 圖與表 | 圖題在下、表題在上。可用「圖 3-1」「表 3-1」章內編號，沿用原稿的連字號或小數點。圖與圖說同頁，長表續頁重複表頭 |
-| 式子 | 重要公式獨立置中，式號靠右。正文以「式（3-1）」引用。優先沿用現有公式物件，核對負號、帽號、上下標層次與向量字形 |
-| 文獻 | 數字制稿件依首次引用排序，重複引用同一編號。維持範本的作者格式、標點與文末書目，經引文工具更新後重查 |
+| Page | Single-column A4, black text on white. Check margins, binding offset, and page numbers against the formal rules. |
+| Body | DFKai-SB for Chinese and Times New Roman for Latin text and numerals. Start at 12 pt, 1.5 spacing, justified, with a two-character first-line indent. Identify any font substitution. |
+| Headings | Center chapter titles on new pages. Align lower levels left and distinguish them by size and weight. Keep each with its first paragraph. |
+| Figures and tables | Place captions below figures and above tables. Follow the manuscript's chapter numbering, [localized labels](../examples/zh-TW/edits.md#equation-references), and separator. Keep the figure and caption together. Repeat headers on continued tables. |
+| Equations | Center displayed equations and align numbers right. Match the wording and parentheses of existing equation references. Keep native objects. Check minus signs, hats, nested subscripts, superscripts, and vector faces. |
+| References | For numbered citations in order of appearance, reuse each source's first number. Match author format and punctuation. Recheck the bibliography after refreshing citation fields. |
 
-投稿版依會議或期刊的實際欄寬排圖。雙欄稿的跨欄圖與單欄圖各試排一次，再決定是否拆成局部圖。原稿已鎖定的圖、公式或符號不得因套樣式而重新繪製。
+For a two-column paper, test the figure at the actual single-column and full widths before splitting it. Keep locked diagrams, equations, and symbols intact throughout layout changes.
 
-## 唯讀檢視 Word 設定
+## Inspect Word settings without editing
 
-在 Skill 目錄執行 `python3 scripts/inspect_docx.py INPUT.docx`，分別讀取範本及交件檔。工具僅需 Python 3 標準庫，在本機輸出 JSON 統計，不改稿、不列出內文、自訂名稱或檔案路徑。以下先看分類依據，再比較同一類段落的設定。
+Run `python3 scripts/inspect_docx.py INPUT.docx` from the skill directory for both the template and the deliverable. The local utility returns JSON counts without quoting the body, custom style names, or file paths. Establish how each paragraph was classified before comparing formatting.
 
-### 樣式與大綱
+### Style identity and outline level
 
-- `categories` 先分出沒有非空文字區段的 `blank`，再分出表格中的 `table`。其餘先依樣式分類，辨識不到才用大綱層級推估標題。`body_or_other` 可能混有自訂樣式，`blank` 可能含圖或公式。
-- 每組的 `style_identity` 逐段記錄樣式判讀依據。從套用的樣式開始，每層先比對 `w:styleId`，再比對 `w:name`，兩者都無法辨識時才沿 `w:basedOn` 向上查找。常見中英文名稱採整名比對。例如 `styleId="a73"`、`name="Caption"` 會列為 `caption (name)`。同層兩者指向不同已知類別時，保留 ID 分類並計入 `warnings.style_id_name_conflict`。
-- `outline_lvl` 獨立記錄能從 XML 解析的 `w:outlineLvl`，依段落直接設定 `direct`、樣式鏈 `style`、文件預設 `default` 的順序取值。`0` 至 `8` 對應第一至第九層，`9` 為本文層級。`unset` 表示未見設定，`unrecognized` 表示樣式不在已知清單，`unknown` 表示值無效或繼承鏈中斷。
+- `categories` assigns paragraphs with no nonblank text runs to `blank` first. These can contain figures or equations. Other paragraphs inside tables go to `table`. For the rest, a recognized style takes precedence over a heading inferred from the outline. `body_or_other` may include custom styles.
+- `style_identity` records how the style was identified. At each level, the inspector checks `w:styleId` and `w:name` against known English and Chinese names. If neither matches, it follows `w:basedOn`. An opaque ID such as `a73` with the name `Caption` can still identify a caption. If recognized names disagree with recognized IDs at the same level, the ID wins and `warnings.style_id_name_conflict` increases.
+- `outline_lvl` records `w:outlineLvl` independently, in order of direct formatting, inherited style, and document default. Values 0–8 mean heading levels 1–9. Value 9 means body text. `unset` indicates no setting, `unrecognized` an unfamiliar style, and `unknown` an invalid value or incomplete chain.
 
-例如一段套用 `Heading1`，段落另設 `w:outlineLvl w:val="9"`，仍列在 `heading_1`，同時計入 `9 (direct)` 和 `warnings.heading_outline_mismatch`。這項差異提醒審閱者回查該段的大綱設定。實際目錄還要檢查欄位設定並在指定軟體更新後核對，唯讀審查只列待核項。
+A paragraph with `Heading1` and a direct `w:outlineLvl` of 9 still belongs to `heading_1`. Look for `9 (direct)` and `warnings.heading_outline_mismatch`. Inspect the table-of-contents field and its rendered result separately. In a read-only review, flag any refresh that remains necessary.
 
-### 行距、字型與物件
+### Line spacing, fonts, and objects
 
-- `paragraphs` 和 `line_spacing` 按段落計。同樣的 `w:line="360"`，在 `auto` 下為 1.5 倍，在 `exact` 下為固定 18 pt，在 `atLeast` 下為最小 18 pt。比較時連同行距規則及設定來源一起看。
-- `size_pt` 與各字型欄位按非空文字區段（`text_runs`）計。這些數量只反映設定，無法推算字數或實際顯示字型。`other` 代表清單外字型，`theme_unresolved` 需回到原軟體核對。`sections_mm` 依分節列出紙張尺寸和邊界。
-- `object_nodes` 計算文件主體中的原生數學式 `m:oMath`、繪圖 `w:drawing` 和舊式圖形容器 `w:pict` 節點。替代表示、修訂內容可能重複計入。圖像式公式也可能只有繪圖節點。節點數只能協助定位前後差異，公式與圖片的內容、數量及清晰度仍須核對成品。
+- `paragraphs` and `line_spacing` count paragraphs. With `w:line="360"`, `auto` means 1.5 lines, `exact` means 18 pt, and `atLeast` means a minimum of 18 pt. Check both the rule and its source.
+- `size_pt` and the font fields count nonblank `text_runs`. They describe settings. They cannot establish a character count or the actual rendered typeface. `other` indicates an unlisted font. Check `theme_unresolved` in the original application. `sections_mm` reports page sizes and margins by section.
+- `object_nodes` counts `m:oMath`, `w:drawing`, and legacy `w:pict` nodes in the main body. Alternate representations and revisions can inflate counts. A formula stored as an image may appear only as a drawing. Inspect content and resolution in the final file.
 
-工具讀取 `word/document.xml` 及可用的 `word/styles.xml`，支援常用及 Strict 命名空間。缺少樣式檔時仍可讀取段落直接設定。工具不解析主題、頁首頁尾、表格樣式、清單編號、目錄或實際分頁。讀取失敗時回傳通用錯誤，請先確認檔案可開啟且格式正確。
+The inspector reads `word/document.xml` and, when present, `word/styles.xml` with Transitional or Strict namespaces. Direct settings can be read without a styles part. It does not resolve themes, headers, footers, table styles, lists, contents fields, or pagination. A generic read error warrants checking the file and its format.
 
-## 審查順序
+## Review the rendered deliverable
 
-**先查內容。** 各取摘要、章首、主圖、比較表與結論中的主要判斷，檢查對象、條件、量測與範圍是否相同。針對容易混淆的分支，試一個正常例和一個邊界例。核對式子、文字與原有規則是否給出同樣答案。沒有原始依據時說明能確認到哪一層。
+1. **Content.** Compare the abstract, chapter openings, main figure, comparison table, and conclusion. Check that all five use the same population, conditions, metric, and claim scope. Test a typical case and a boundary case against the prose, equation, and underlying rule.
+2. **Expression.** Read the caption in isolation. Can a reader distinguish the panels? Can the prose alone identify the inputs? Do the results specify the comparison unit and cost? Retain conditions that affect interpretation, remove empty disclaimers, and move the subject and verb closer together.
+3. **Files.** When authorized to edit, retain the original, check for substituted or downsampled images and equations, refresh fields, and export with the requested application. For a formatting-only pass, compare extracted text and [protected objects](evidence.md). Check PDF links against their actual chapter, equation, and reference targets. If repairing links, compare each page before and after at the same resolution.
+4. **Pages.** Inspect the actual output page by page, especially chapter openings, continued tables, captions, equations, page numbers, and the final page. Equal page counts cannot establish content identity. Text extraction cannot establish placement.
 
-**再查表達。** 單讀圖說能否分辨兩個面板，單讀正文能否辨認輸入的來源，讀完結果能否說出比較單位與代價。刪去預防質疑的空泛短語，保留會改變推論的條件。修飾語過長時，將主詞和動詞移到前面。
-
-**最後查成品。** 保留原始版本，核對圖檔與公式是否有替換或低解析度重取樣，更新目錄和交叉引用，按指定軟體匯出。抽取 PDF 連結，核對章節、公式與書目實際跳轉的目標。若另行修復連結，在同一解析度下逐頁比較修復前後的畫面。逐頁查看實際輸出，尤其是章首、跨頁表、圖說、公式、頁碼與末頁。純格式修改應比對正規化文字及鎖定物件。文字抽取無法確認視覺位置，頁數相同也無法確認內容相同。
-
-若被要求使用特定軟體，使用該軟體實際開啟和匯出。不可將其他軟體的結果說成指定軟體的結果。若缺少範本、字型或匯出環境，分別說明已確認的文字、已檢視的版面及尚未確認的合規項目。
-
-## 審查回覆
-
-先說是否有影響交件的問題。按優先程度列出頁碼或節名、最短可辨識的原句、誤讀會如何改變理解、可直接替換的文字。區分定義錯誤、圖文不符、證據不足與純風格偏好。沒有重要缺陷時直接說明，不為湊數建議新版本。
+Lead with any issue that blocks delivery. Distinguish definition errors, figure discrepancies, unsupported claims, and stylistic preferences. Report which application was used, which text and pages were checked, and whether the required template and fonts were available. If there is no substantive defect, say so.

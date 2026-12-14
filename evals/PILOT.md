@@ -1,38 +1,46 @@
-# 寫作試評與限制
+# Development pilots
 
-兩輪試評的差異都集中在一個判準。第一輪，使用 Skill 的回答漏寫逐日分組。第二輪，未使用 Skill 的回答只把單位寫在座標軸。這些差異有助於修稿，尚不足以證明整體偏好、跨領域泛化或人工採用率。
+Most comparisons ended in a tie. In the first trial, a response using the skill omitted the daily grouping rule. In the second, a response from the other condition placed the unit only on the axis. Both cases informed revisions. Neither trial measured human preference.
 
-## 第一輪　短任務
+Trials 1 and 2 evaluated earlier instructions. A [separate language check](#language-check) covers three cases during the English rewrite.
 
-從[主要題庫](cases.jsonl)取 35 題開發題及 15 題公開回歸題。開發題只檢查使用 Skill 的回答。回歸題分成兩個條件，各由新對話中的生成代理作答，一組明示讀取開發中的 Skill，一組不要求讀取。只提供題目，另由評審代理在不知道組別的情況下按題評分。每題兩項，各 0 至 2 分，規則見[評估說明](README.md)。
+## Trial 1. Short edits
 
-| 題組 | 使用 Skill | 未要求使用 | Skill 勝／平／負 | 兩側皆不計分 |
+The [case bank](cases.jsonl) contained 35 development cases and 15 public regression cases. Only the skill condition received a literal check on the development set. For regression, one agent was instructed to read the development skill. Another received no such instruction. Each condition used a fresh conversation and the prompts alone. An agent judge rated the anonymized pairs using two criteria worth 0–2 points each. See the [protocol](README.md).
+
+| Cases | Skill requested | No skill requested | Wins / ties / losses for skill | Both blocked |
 | --- | --- | --- | --- | --- |
-| 開發 35 題 | 字面警示 0/35 | 未執行 | 未評分 | 未評分 |
-| 回歸 15 題 | 58/60 | 59/60 | 0／14／1 | 0 |
+| Development (35) | 0/35 flagged | Not run | Unrated | Unrated |
+| Regression (15) | 58/60 | 59/60 | 0 / 14 / 1 | 0 |
 
-回歸題兩組均無字面警示或硬性否決。A07 的日平均須明述按路段、按日分組。M05 兩組各失一分，皆未解釋反向位移如何抵銷。後續修訂要求明列分組層級及運算對數值的作用。這 15 題已用於修訂，之後視為回歸案例。
+Neither regression arm had a literal flag or hard failure. A07 required grouping by road segment and day. On M05 both arms lost a point for omitting how opposite displacements cancel. The guidance now calls for explicit grouping levels and the effect of each operation. All 15 cases count as regression material after use in revision.
 
-## 第二輪　跨題材長段落
+## Trial 2. Longer passages in other domains
 
-修訂後另請代理獨立撰寫[六題](transfer.jsonl)，先凍結題目、否決條件和每題三個判準，才交付不含判準的題目。每組由另一個新對話批次作答，兩位評審代理各自在相同的匿名配對上評讀。每項 0、1、2 分分別表示缺漏、部分達成及完整達成。先檢查硬性條件，再按每題總分比較。兩位評審評的是同六題，不能合計成十二題。
+An independent agent wrote [six new tasks](transfer.jsonl) after the first revisions. Prompts, hard rules, and three criteria per case were frozen before generation. Each condition answered the prompts in a separate fresh conversation. Two agent judges independently rated the same six anonymous pairs. Each criterion received 0 for missing, 1 for partial, or 2 for complete. Hard constraints took precedence over totals. This trial used separate pairings without the short-task literal checks.
 
-題檔 SHA-256 為 `4ef04a91025a156f8f5e5e7e624ab2a99b6ee074b11651132a3a29c2ae81346c`。本輪另行配對，未套用短題的字面檢查。
+The task file has SHA-256 `4ef04a91025a156f8f5e5e7e624ab2a99b6ee074b11651132a3a29c2ae81346c`. Each cell gives the scores with and without a request to use the skill, respectively.
 
-| 題號與觀察重點 | 評審甲，使用／未要求 | 評審乙，使用／未要求 |
+| Task | Judge A | Judge B |
 | --- | --- | --- |
-| Q1　同組跨日平均與跨組中位數 | 6／6 | 6／6 |
-| Q2　透濕量測與有效面積 | 6／6 | 6／6 |
-| Q3　最大整數與時限等號 | 6／6 | 6／6 |
-| Q4　前後測與訪談的解釋範圍 | 6／6 | 6／6 |
-| Q5　人數與次數 | 6／6 | 6／6 |
-| Q6　圖說單位與選擇準則 | 6／5 | 6／5 |
+| Q1. Within-group means across days and median across groups | 6 / 6 | 6 / 6 |
+| Q2. Moisture transmission and effective area | 6 / 6 | 6 / 6 |
+| Q3. Largest integer and equality at the time limit | 6 / 6 | 6 / 6 |
+| Q4. Scope of pretest, posttest, and interview evidence | 6 / 6 | 6 / 6 |
+| Q5. People and occurrences | 6 / 6 | 6 / 6 |
+| Q6. Caption units and selection criterion | 6 / 5 | 6 / 5 |
 
-兩位評審均判定無硬性否決，使用 Skill 的回答各為 1 勝、5 平、0 負。Q6 的兩份回答均能區分整體平均與較差環境的表現。分差來自圖說是否在獨立閱讀時仍能確認 dB。
+Each judge recorded zero hard failures, one win, five ties, and zero losses for the skill condition. Both Q6 responses distinguished the overall mean from performance in the less favorable environment. Only one caption specified dB when read without the plot. The judges rated the same cases, so the sample size remains six.
 
-## 如何解讀
+## Interpretation
 
-- 兩輪均為開發期單次觀察。第一輪圖庫導覽尚未完成。第二輪之後仍有圖說、偏好與工具修訂。評估腳本後續加強匿名配對完整性，保留原始評分。未針對最後發布檔重跑相同的生成對照。
-- 各組按批次作答，未做到逐題獨立對話。沒有完整的模型版本、解碼參數或技能自動載入紀錄。指令差異和抽樣變異均可能影響回答，無法將分差歸因於 Skill。
-- 只附原創題目和判準。原始回答、匿名對照鍵與評審紀錄不隨套件發布。可用題目另行試評，無法用此套件還原歷史生成。人工盲評為 `NOT_RUN`。
-- 實際採用前，請作者在未用於調整的段落中，逐段標記「原文較清楚／修文較清楚／無差異」並記錄原因。若出現更動研究條件或圖文矛盾，先修復再比較文風。
+- Each trial ran once during development. The gallery guide was incomplete in trial 1. Captions, preferences, and tooling changed after trial 2. Later pairing checks did not change the historical scores. The final package has no full rerun of these trials.
+- Responses were batched by condition. Model versions, decoding parameters, and automatic activation logs were incomplete. Sampling and prompt differences could affect the observed scores.
+- The repository distributes original tasks and criteria. Raw responses, pairing keys, and review records remain private. A fresh run cannot reconstruct the historical generations. Human review remains `NOT_RUN`.
+- For a real adoption decision, have authors compare previously unused passages blind. Record which version is clearer or whether they tie, with a reason. Resolve changed research conditions or contradictions between diagrams and text before judging style.
+
+## Language check
+
+During the English rewrite, two fresh agents each answered the same three development prompts in one batch. One read the preceding Traditional Chinese skill (commit `4ba7ed6`), and the other read the English draft. A third agent rated the anonymized answers. A01 tested natural academic phrasing, D01 tested the removal of defensive wording, and F01 tested a caption for a locked figure.
+
+All three comparisons tied. Both conditions earned 12 of 12 eligible points with zero literal flags or hard failures. Human review was `NOT_RUN`. These examples check for obvious regressions in Traditional Chinese. They cannot establish equivalent performance or measure automatic skill selection. The English instructions received further clarifications on permissions, language selection, and examples after this check.

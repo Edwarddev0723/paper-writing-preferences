@@ -1,3 +1,3 @@
-# 輸入表示的差異
+# What the input captures
 
-兩例的末次室溫均為 24 °C，加入兩段相鄰溫差後，兩例的輸入表示不同。
+Both series end at 24 °C. Including the two temperature changes gives the model a different input for each series.

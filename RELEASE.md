@@ -4,7 +4,7 @@ Use a trusted, clean checkout. Verification reads local files and runs project c
 
 ## Prepare
 
-- Confirm the version and the [changes](CHANGELOG.md). Check that license terms cover every contribution. Review the Git history as well as the current diff before changing visibility.
+- For a tagged release, replace `Unreleased` in the `VERSION` constant in `scripts/verify_release.py` and the [changelog heading](CHANGELOG.md) with the same version number. Check that license terms cover every contribution. Review the Git history as well as the current diff before changing visibility.
 - Review each entry in `scripts/verify_release.py`. Update its file list intentionally. No raw papers, personal identifiers, private sources, blind keys or user profiles belong in a release.
 - Confirm that the localized README commands and skill picker still work. Try a single sentence, a figure with a training-only input, an immutable equation and a review-only request. Record any untested host or manual step.
 - Inspect diagrams at print size and in grayscale. Run the [paired evaluation](evals/README.md) after writing changes and disclose what changed after testing. Report unfavorable findings, unresolved issues and any missing human review.

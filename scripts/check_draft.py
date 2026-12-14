@@ -29,7 +29,9 @@ MATH = re.compile(
 TOKENS = {
     "numbers": r"(?<![A-Za-z])(?:[+-]|−)?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?:\\?%|％)?",
     "citations": r"\\[A-Za-z]*cite\w*\*?(?:\[[^\]]*\])*\{[^{}]+\}|\[\d+(?:[ ,–\-，]+\d+)*\]",
-    "anchors": r"\\(?:label|(?:eq|auto|c|C|page)?ref)\{[^{}]+\}|(?:圖|表|公式|式)\s*[（(]?\d+(?:[-.－–]\d+)*",
+    "anchors": r"\\(?:label|(?:eq|auto|c|C|page)?ref)\{[^{}]+\}"
+    r"|(?:圖|表|公式|式|(?i:\b(?:fig(?:ure)?|table|eq(?:uation)?)\b\.?))"
+    r"\s*[（(]?\d+(?:[-.－–]\d+)*",
     "figure_links": r"\\includegraphics\*?(?:\[[^\]]*\])?\{[^{}]+\}|!\[[^\]]*\]\([^)]+\)",
     "operators": r"<=|>=|!=|==|[≥≤≠<>＝=±]",
 }

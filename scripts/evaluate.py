@@ -32,7 +32,7 @@ def require(ok, message):
 
 def unique_keys(items):
     obj = dict(items)
-    require(len(items) == len(obj), "JSON 欄位重複")
+    require(len(items) == len(obj), "Duplicate JSON key")
     return obj
 
 
@@ -46,12 +46,12 @@ def read_rows(path):
         for line_no, line in enumerate(stream, 1):
             try:
                 row = json.loads(line, object_pairs_hook=unique_keys)
-                require(isinstance(row, dict) and nonempty(row.get("id")), "缺少 id")
-                require(row["id"] not in rows, "id 重複")
+                require(isinstance(row, dict) and nonempty(row.get("id")), "Missing id")
+                require(row["id"] not in rows, "Duplicate id")
             except ValueError as exc:
-                raise ValueError(f"{path.name} 第 {line_no} 行，{exc}") from exc
+                raise ValueError(f"{path.name}, line {line_no}: {exc}") from exc
             rows[row["id"]] = row
-    require(rows, f"{path.name} 沒有紀錄")
+    require(rows, f"No records in {path.name}")
     return rows
 
 
@@ -61,25 +61,25 @@ def load_cases(path=CASES):
         f"{prefix}{i:02d}": (name, "development" if i <= dev else "regression")
         for prefix, name, dev, reg in GROUPS for i in range(1, dev + reg + 1)
     }
-    require(rows.keys() == expected.keys(), "題號不符合指定的 50 題")
+    require(rows.keys() == expected.keys(), "Expected the 50 published case IDs")
     prompts = set()
     for cid, case in rows.items():
         require(set(case) == {"id", "category", "split", "prompt", "hard", "keep", "avoid", "rubric"},
-                f"{cid} 欄位不符")
-        require((case["category"], case["split"]) == expected[cid], f"{cid} 分組不符")
-        require(nonempty(case["prompt"]) and nonempty(case["hard"]), f"{cid} 提示或硬性條件空白")
+                f"{cid} has unexpected or missing fields")
+        require((case["category"], case["split"]) == expected[cid], f"{cid} has the wrong category or split")
+        require(nonempty(case["prompt"]) and nonempty(case["hard"]), f"{cid} needs a prompt and a hard constraint")
         prompt = "".join(case["prompt"].split())
-        require(prompt not in prompts, f"{cid} 重複提示")
+        require(prompt not in prompts, f"{cid} has a duplicate prompt")
         prompts.add(prompt)
         for field in ("keep", "avoid", "rubric"):
             items = case[field]
             require(isinstance(items, list) and all(nonempty(x) for x in items)
-                    and len(set(items)) == len(items), f"{cid} {field} 必須是無重複的字串陣列")
+                    and len(set(items)) == len(items), f"{cid} {field} must be a list of unique nonempty strings")
         require(case["keep"] and all(s in case["prompt"] for s in case["keep"]),
-                f"{cid} 缺少可追溯的保留項")
+                f"{cid} must specify protected terms present in the prompt")
         require(not any(bad in text for bad in case["avoid"] for text in case["keep"]),
-                f"{cid} 保留與禁用項衝突")
-        require(len(case["rubric"]) == 2, f"{cid} 需要兩項評分準則")
+                f"{cid} has conflicting required and forbidden terms")
+        require(len(case["rubric"]) == 2, f"{cid} needs two scoring criteria")
     return rows
 
 
@@ -89,7 +89,7 @@ def select(rows, split, ids):
         return selected
     keys = [k.strip() for k in ids.split(",")]
     require(len(keys) == len(set(keys)) and set(keys) <= selected.keys(),
-            "題號有重複、不存在或不屬於所選 split")
+            "Duplicate, unknown or out-of-split case ID")
     return {k: selected[k] for k in keys}
 
 
@@ -108,10 +108,10 @@ def pairing_token(card, arm, nonce):
 
 def answers(path, cases):
     rows = read_rows(path)
-    require(rows.keys() == cases.keys(), f"{path.name} 題號集合不符，請核對 --split 與 --ids")
+    require(rows.keys() == cases.keys(), f"{path.name} has mismatched IDs. Check --split and --ids.")
     for cid, row in rows.items():
         require(set(row) == {"id", "answer"} and nonempty(row["answer"]),
-                f"{cid} 需要 id 與非空白的 answer")
+                f"{cid} requires an id and a nonempty answer")
     return {k: row["answer"] for k, row in rows.items()}
 
 
@@ -178,13 +178,13 @@ def blind(cases, first, second, out):
 
 def rating_points(rating, cid):
     require(isinstance(rating, dict) and set(rating) == {"hard", "scores", "reason"},
-            f"{cid} 評分欄位不符")
+            f"{cid} has unexpected or missing rating fields")
     if rating == {"hard": None, "scores": [None, None], "reason": ""}:
         return None
     scores = rating["scores"]
     require(type(rating["hard"]) is bool and isinstance(scores, list) and len(scores) == 2
             and all(type(v) is int and 0 <= v <= 2 for v in scores)
-            and nonempty(rating["reason"]), f"{cid} 評分不完整或超出範圍")
+            and nonempty(rating["reason"]), f"{cid} has incomplete or out-of-range ratings")
     return sum(scores) if rating["hard"] else -1
 
 
@@ -193,19 +193,19 @@ def summarize(cases, directory, rated):
     key = read_rows(directory / "private.jsonl")
     votes = read_rows(rated)
     require(cards.keys() == key.keys() == votes.keys() and cards.keys() <= cases.keys(),
-            "評分檔與題組不一致")
+            "Rating IDs do not match the review packet")
     texts = {arm: {} for arm in ARMS}
     points = {}
     for cid, card in cards.items():
         k, vote = key[cid], votes[cid]
         require(set(card) == set(cases[cid]) | set(SIDES)
                 and all(card[f] == value for f, value in cases[cid].items())
-                and all(nonempty(card[side]) for side in SIDES), f"{cid} 案例或答案已變更")
+                and all(nonempty(card[side]) for side in SIDES), f"{cid} has a modified case or answer")
         require(set(k) == {"id", "token", "A", "nonce"} and k["A"] in ARMS
                 and isinstance(k["nonce"], str) and re.fullmatch("[a-f0-9]{64}", k["nonce"])
                 and set(vote) == {"id", "token", "A", "B"}
                 and vote["token"] == k["token"] == pairing_token(card, k["A"], k["nonce"]),
-                f"{cid} 盲評配對不符")
+                f"{cid} has a mismatched blind pairing")
         points[cid] = {}
         for side, arm in zip(SIDES, (k["A"], ARMS[1 - ARMS.index(k["A"])])):
             texts[arm][cid] = card[side]
@@ -241,7 +241,7 @@ def main(argv=None):
     for name in ("prompts", "check", "blind"):
         cmd = commands.add_parser(name)
         cmd.add_argument("--split", choices=SPLITS, default="development")
-        cmd.add_argument("--ids", help="本次 split 內的題號，以逗號分隔")
+        cmd.add_argument("--ids", help="Comma-separated case IDs in the selected split")
         if name == "check":
             cmd.add_argument("answers", type=Path)
         if name == "blind":

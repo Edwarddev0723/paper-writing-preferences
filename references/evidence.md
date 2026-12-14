@@ -1,43 +1,45 @@
-# 主張、證據與跨章節審查
+# Claims, sources, and cross-chapter review
 
-## 從一個可反駁的主張開始
+## Map the claim to a comparison
 
-寫正文前，先對每個重要判斷填一列。若使用者已有證據系統，直接沿用其識別碼。臨時工作表只留在稿外，未要求建立檔案時在工作過程中使用。
+Use the project's existing identifiers. For each consequential claim, reconstruct one row like the one below. Keep working notes outside the manuscript. Create a separate file only when requested.
 
-| 主張 | 來源位置與版本 | 比較單位、條件 | 可支持範圍 | 反證或缺口 | 文字處置 |
+| Claim | Source and version | Comparison | Supported scope | Counterexample | Edit |
 | --- | --- | --- | --- | --- | --- |
-| 加入先前讀值可區分兩個案例 | 圖例的兩組輸入 | 末次讀值相同，前兩次讀值不同 | 新的輸入表示可區分兩例 | 權重未知，兩者仍可得到相同分數 | 保留表示差異，移除效能宣稱 |
+| Earlier readings distinguish the two histories | [Synthetic observations](../examples/evidence/observations.csv), rows A and B | Same last reading, different earlier readings | The input vectors differ | If both change coefficients are zero, the predictions coincide | Describe the input difference. Remove the accuracy claim. |
 
-採用[可重跑的示例](../examples/evidence/map.json)時，為每列提供實際的正文與證據片段。`python3 scripts/check_evidence.py examples/evidence/map.json` 只檢查來源、定位與狀態，報告不輸出原句。欄位定義見[證據表格式](../examples/evidence/README.md)。
+To check a [sample map](../examples/evidence/map.json), run `python3 scripts/check_evidence.py examples/evidence/map.json` from the skill directory. The [field guide](../examples/evidence/README.md) explains how to record excerpts, checksums, and review status. The report omits the excerpts. A matching pointer still needs a reader to judge support.
 
-## 讀到什麼才可以寫什麼
+## Verify the strongest warranted statement
 
-1. **引用。** 逐一識別引文究竟支持哪個子句。先核對題名、作者順序、出版處與版本，再定位摘要、頁碼、段落、公式或表格。將來源自己的觀察與本文據此提出的推論分開。僅取得摘要時只引用摘要明載內容。題名或 DOI 可解析無法證明原文支持該句。
-2. **數字。** 核對資料角色、分子分母、分析單位、選擇規則與重複試驗。區分整體、分組、條件式比例，檢查四捨五入前的比較。沒有逐筆資料時保留整體差異，不擅自判定哪些個體改變。沒有檢定依據時不加「顯著」。
-3. **方法。** 對照實際輸入、控制條件、預先可得資訊、更新對象和輸出。把條件推導的前提放在公式附近。構造一個能使主張不成立的邊界例，例如兩者同分、空集合、缺值或剛好達到門檻。
-4. **查不到。** 原文相反時修正或移除主張。無法取得足夠來源時，將有依據的內容獨立成句，其餘另記待核。禁止以相似題名替換、臆造出處或把未確認的來源當成已讀。對外查證只用公開書目資訊，不傳原稿、實驗結果、個人偏好或私有資料。
-5. **修訂後。** 引用句、數字或圖片來源改變時，更新受影響的核對項目。自查與獨立稽核分別標示；若原專案已有發布程序，依該程序執行。
+1. **Citations.** Identify the exact clause each source supports. Check title, author order, venue, and version. Locate the supporting abstract, page, passage, equation, or table. Attribute observations to the authors and distinguish any inference you draw. With only an abstract, restrict the claim to its explicit statements. A resolving DOI establishes identity alone.
+2. **Numbers.** Check the split and its role, numerator, denominator, unit of analysis, selection rule, and repeats. Distinguish pooled, stratified, and conditional rates. Compare unrounded values when available. Reserve significance language for supported statistical tests. Two totals give a net difference. To identify which observations changed, obtain paired records.
+3. **Methods.** Check inputs, controlled conditions, information available at decision time, trainable components, and outputs. Put assumptions beside the derivation. Try a tie, empty set, missing value, or exact threshold that could change the conclusion.
+4. **Missing or conflicting evidence.** Correct or remove contradicted claims. Where evidence is incomplete, keep the supported clause and flag the gap separately. Never substitute a similar title or imply that you read unavailable material. Use only public bibliographic details for external lookups. Keep drafts, results, profiles, and private data local.
+5. **After an edit.** Recheck affected statements when a cited sentence, number, or figure source changes. Distinguish your own check from an independent review. Follow the project's release procedure where one applies.
 
-## 跨章回讀
+## Read in both directions
 
-從結論逆推：每個判斷能否找到結果、評估定義、方法輸出與原始問題？再從緒論順讀：每個承諾能否找到對照？研究問題可以保留，尚無結果的承諾應改成待驗證的問題或設計目的。
+Trace each conclusion back to a result, its metric, the method output, and the original question. Then read forward from the introduction. Which comparison tests each promise? Frame untested ideas as questions or design goals.
 
-| 位置 | 最常出現的斷點 | 最小修訂 |
+| Transition | Risk | Smallest useful edit |
 | --- | --- | --- |
-| 緒論與相關研究 | 前作已具備的機制被重複宣稱為新穎 | 界定這次新增的比較對象或條件 |
-| 方法章與總圖 | 完整架構、控制實驗和推論混成一條路徑 | 分開標示實際可得的輸入與固定條件 |
-| 方法與實驗 | 分母或缺值處理不同 | 在指標首次出現處定義母體與排除條件 |
-| 結果與摘要 | 把指定條件下的結果擴為整體結論 | 在結果旁保留比較集合、單位與代價 |
+| Introduction to prior work | Claiming an existing mechanism as novel | Specify which comparison or condition is new |
+| Method to overview figure | Combining deployment, training, and controlled inputs in one path | Label availability and fixed inputs separately |
+| Method to experiments | Changing denominators or missing-value rules | Define the population and exclusions at first use |
+| Results to abstract | Extending a conditional finding to all cases | Keep the comparison set, unit, and trade-off beside the finding |
 
-## 凍結項目檢查
+## Compare protected material
+
+Run the following on two versions in the same format. Use non-sensitive literals in command-line arguments.
 
 ```sh
-python3 scripts/check_draft.py before.docx after.docx --keep "關鍵用語"
+python3 scripts/check_draft.py before.docx after.docx --keep "IoU"
 python3 scripts/check_draft.py before.tex after.tex --keep 'x_i' --format-only
 ```
 
-僅比較同格式兩份檔案。以順序核對常見數值、比較符號、數字引文、圖表與公式參照、Markdown 圖片及常用 TeX 數學區段。用 `--keep` 明列必須保留的字串，可重複；字串若在原稿未出現，檢查會拒絕執行。`--format-only` 連抽取的正文文字一併逐字比較。
+The checker compares the sequence of numbers, comparison operators, bracketed numeric citations, common TeX citation and reference commands, ordinary English and Chinese figure, table and equation numbers, Markdown images, TeX graphics commands, and familiar TeX math spans. Inspect panel letters such as (a) and (b), HTML image paths, and unusual reference styles separately. Repeat `--keep` for additional protected strings. Each must occur in the source. The `--format-only` option also compares extracted body text.
 
-DOCX 另比對媒體、原生數學物件、繪圖、物件、表格、關聯檔、欄位指令及明確設定上下標的文字區段。XML 的等價重排或 Word 重存也可能觸發差異，需逐項複核。僅支援一般 Transitional DOCX 的凍結比對，Strict 請分開使用格式統計。純文字公式、隱含字型、特殊引文、外連圖片實體、頁首頁尾與版面無法保證完整涵蓋。工具不會判定研究正確性。原稿若有機密資訊，指令列不要放敏感字串。
+For Transitional DOCX, the check includes embedded files, native equations, drawings, objects, tables, document relationships, field instructions, and runs with explicit vertical alignment. Saving in Word or reordering equivalent XML can flag changes. Review each one. For Strict DOCX, use [format inspection](format.md) separately. Plain-text formulas, inherited fonts, unusual citations, linked image contents, headers, footers, and page layout require other checks.
 
-回傳 0 表示已檢項目未發現差異，1 表示需回查，2 表示未成功執行。先讀 `protected_counts`，原稿若根本未識別出預期物件，不可宣稱已保留該物件。另以肉眼比較對象與數字的配對、分支及因果方向。
+Exit code `0` means no change was detected in the checked items, `1` requests review, and `2` means the check could not run. Inspect `protected_counts` first. An object absent from the baseline count has no preservation guarantee. Manually check which values belong to which groups, the direction of each branch, and any causal interpretation.

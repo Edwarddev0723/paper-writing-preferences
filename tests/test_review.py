@@ -68,6 +68,14 @@ class LocalTest(unittest.TestCase):
         self.assertTrue({"math", "anchors", "citations"} <= result["changes"].keys())
         self.assertNotIn("example", json.dumps(result))
 
+    def test_english_figure_equation_mapping(self):
+        result = self.edit("See Fig. 2 and Eq. (3).", "See Eq. (2) and Fig. 3.")
+        self.assertIn("anchors", result["changes"])
+        self.assertNotIn("numbers", result["changes"])
+        self.assertEqual(
+            self.edit("Stable 2", "Reliable 2")["protected_counts"]["anchors"], 0
+        )
+
     def test_number_or_operator(self):
         self.assertIn("numbers", self.edit("20%", "21%")["changes"])
         self.assertIn("operators", self.edit("v≥0", "v>0")["changes"])

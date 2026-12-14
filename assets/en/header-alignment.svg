@@ -1,0 +1,72 @@
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="178mm" height="81.88mm" role="img" aria-labelledby="title description">
+  <title id="title">Assigning repeated column labels to parent headers</title>
+  <desc id="description">Weekday and Holiday each have a Morning and an Afternoon column. Only the Holiday interval contains the third column center at 0.625. The resulting label is Holiday / Morning. A column with zero or multiple matches remains unassigned.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 4 L0 8Z" fill="#202B38"/>
+    </marker>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#202B38}
+      .title {font-size:20px; font-weight:700; text-anchor:start}
+      .sub {font-size:16px}
+      .target {font-weight:700; fill:#185A95}
+      .outline {stroke:#63778D; stroke-width:1.7; fill:none}
+      .focus {stroke:#185A95; stroke-width:2.3; fill:#EDF5FD}
+      .arrow {stroke:#202B38; stroke-width:2.2; fill:none; marker-end:url(#tip)}
+    </style>
+  </defs>
+  <rect width="1000" height="460" fill="#FFFFFF"/>
+  <g id="example">
+    <text class="title" x="18" y="29">(a) Repeated labels and the center of the target column</text>
+    <g id="header-grid">
+      <rect x="500" y="58" width="360" height="49" fill="#EDF5FD"/>
+      <path class="outline" d="M140 58H860V156H140Z M140 107H860 M500 58V156 M320 107V156 M680 107V156"/>
+      <rect class="focus" x="500" y="107" width="180" height="49"/>
+      <text x="320" y="90">Weekday</text>
+      <text class="target" x="680" y="90">Holiday</text>
+      <text x="230" y="138">Morning</text>
+      <text x="410" y="138">Afternoon</text>
+      <text class="target" x="590" y="138">Morning</text>
+      <text x="770" y="138">Afternoon</text>
+    </g>
+    <g id="coordinates">
+      <path class="outline" d="M140 179H860 M140 173V185 M500 173V185 M860 173V185"/>
+      <path d="M590 157V181" stroke="#185A95" stroke-width="2.3" stroke-dasharray="5 4"/>
+      <circle cx="590" cy="179" r="4.5" fill="#185A95"/>
+      <text class="sub" x="140" y="205">0</text>
+      <text class="sub" x="500" y="205">0.5</text>
+      <text class="target" x="590" y="205">0.625</text>
+      <text class="sub" x="860" y="205">1</text>
+      <text class="sub" x="77" y="185">Position</text>
+    </g>
+  </g>
+  <g id="assignment">
+    <text class="title" x="18" y="251">(b) Matching a column to its parent header</text>
+    <g id="input">
+      <rect class="outline" x="20" y="278" width="272" height="69"/>
+      <text x="156" y="304">Parent header spans</text>
+      <text class="sub" x="156" y="330">Weekday [0, 0.5)   Holiday [0.5, 1)</text>
+      <rect class="outline" x="20" y="372" width="272" height="69"/>
+      <text x="156" y="398">Column label and center</text>
+      <text class="target" x="156" y="425">Morning at 0.625</text>
+    </g>
+    <g id="match">
+      <path class="arrow" d="M292 312H321V340H354"/>
+      <path class="arrow" d="M292 407H321V380H354"/>
+      <rect class="focus" x="356" y="311" width="215" height="98" rx="8"/>
+      <text x="463.5" y="352">Find spans containing</text>
+      <text x="463.5" y="379">the column center</text>
+    </g>
+    <g id="outputs">
+      <path class="arrow" d="M571 340H603V320H771"/>
+      <text class="sub" x="686" y="309">One match</text>
+      <path class="arrow" d="M571 380H603V412H771"/>
+      <text class="sub" x="686" y="401">Zero or multiple</text>
+      <rect class="focus" x="773" y="278" width="207" height="84"/>
+      <text x="876.5" y="311">Full column name</text>
+      <text class="target" x="876.5" y="340">Holiday / Morning</text>
+      <rect class="outline" x="773" y="384" width="207" height="56"/>
+      <text x="876.5" y="419">Leave unassigned</text>
+    </g>
+  </g>
+</svg>

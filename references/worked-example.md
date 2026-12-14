@@ -1,80 +1,84 @@
-# 原創示例｜從同名欄位到可驗證的設計
+# Worked examples for a methods section
 
-以下以假想表格示範寫法。所有內容只供理解表達方式。撰寫新稿時改用當次的研究材料。
+These two examples use invented methods and data. When drafting a manuscript, draw the examples, design choices and evidence from the study at hand.
 
-## 讓問題引出設計
+## Why a column name can be ambiguous
 
-**初稿**
+**Rough draft**
 
-> 我們發現有些欄位很容易搞混，所以又加了一個步驟，希望讓系統更準確。
+> We noticed that some columns were easy to mix up, so we added a step that we hope will make the system more accurate.
 
-**緒論段落**
+**Revised introduction**
 
-> 多層表頭以不同層級的欄名界定資料的意義。例如，時段表在「平日」與「假日」下各設置「上午」與「下午」兩欄。若僅保留下層欄名，兩個「上午」欄便具有相同的名稱。為區分這兩個欄位，本研究利用上層表頭的水平範圍，判定各欄所屬的日期類別。
+> In a table with multiple header rows, a column's meaning depends on labels at several levels. For example, a timetable has a “Morning” and an “Afternoon” column under each of two headers, “Weekday” and “Holiday.” Keeping only the lower labels gives both morning columns the same name. To distinguish them, we use the horizontal span of each upper header to determine which day type applies to each column.
 
-這一段界定了歧義、需要的資訊與方法的作用。實驗章還要比較指派結果，才有依據討論準確度。
+The paragraph identifies the ambiguity, the information needed to resolve it and the role of the method. A claim about accuracy still requires a comparison of the resulting assignments.
 
-## 方法章的圖與文
+### Connect the figure to the calculation
 
-**圖前段落**
+**Lead-in**
 
-> 給定上層表頭的水平範圍、下層欄名及各欄的中心位置，本研究將日期類別與時段組合為複合欄名。圖 3-1（a）標出第二個「上午」欄的中心位置，圖 3-1（b）說明如何據此決定完整欄名。
+> Given the horizontal spans of the upper headers, the lower labels and the column centers, we combine the day type and time of day into a single column name. Figure 3-1(a) marks the center of the second “Morning” column. Figure 3-1(b) shows how that position determines its full name.
 
-![圖 3-1　同名欄位的歸屬判定與複合欄名](../assets/header-alignment.svg)
+![The second Morning column has its center at 0.625, inside the Holiday span. The assignment rule returns Holiday / Morning.](../assets/en/header-alignment.svg)
 
-**圖 3-1　同名欄位的歸屬判定。**（a）兩層表頭與目標欄位。（b）依欄中心判定上層表頭並組合欄名。虛線標示目標欄的中心位置。
+**Figure 3-1. Assigning columns with repeated labels to their parent headers.** (a) The two header rows and the target column. The dashed line marks the column center. (b) The system uses the center to select the upper header and form the full column name.
 
-**圖後段落**
+**Explanation**
 
-> 將表格寬度正規化為 1，並以表格左端為原點。令第 $i$ 個上層表頭的名稱為 $p_i$，其水平範圍為 $[a_i,b_i)$。對下層第 $j$ 欄，以 $t_j$ 表示欄名，$x_j$ 表示欄中心的水平座標。包含該中心的上層表頭索引集合為
+> We normalize the table width to 1 and set the origin at the left edge. Let $p_i$ be the name of upper header $i$ and $[a_i,b_i)$ its horizontal span. For column $j$ in the lower row, let $t_j$ denote the label and $x_j$ the horizontal coordinate of the column center. The set of upper headers whose spans contain that center is indexed by
 
 $$
 S_j=\{i\mid a_i\leq x_j<b_i\}.
 $$
 
-> 若 $S_j$ 僅含一個索引 $i$，系統即依序組合 $p_i$ 與 $t_j$。若無符合條件的表頭，或同時符合多個表頭，系統暫不指派欄名。圖 3-1 中，第三欄的中心位於 0.625，落在「假日」的區間 $[0.5,1)$ 內，故其複合欄名為「假日／上午」。
+> If $S_j$ contains exactly one index $i$, the system combines $p_i$ and $t_j$ in that order. If no header matches or more than one matches, the column remains unassigned. In Figure 3-1, the center of the third column is at 0.625. Only the “Holiday” span $[0.5,1)$ contains that point, so the full name is “Holiday / Morning.”
 
-**核對重點**　圖前說明追蹤哪一欄，式子一般化其判定，式後再以同一欄代入。區間左閉右開使相鄰兩區的交界只歸入右側。若原始區間重疊，仍可能有多個符合者。
+**What to check**
 
-## 讓比較承擔明確的主張
+The lead-in picks a column to follow. The equation generalizes the rule, and the explanation applies it to that same column. Each interval includes its left endpoint and excludes its right endpoint, so a shared boundary belongs only to the interval on the right. Overlapping source spans can still yield several matches.
 
-**尚無結果時的評估設計**
+### Match the claim to the comparison
 
-> 為檢驗上層表頭對同名欄位辨識的影響，兩種方法使用相同的欄位切分與下層文字，差別在於是否引入上層表頭。評估分別統計正確指派、錯誤指派與未指派的欄位數，並依下層欄名是否重複分組。
+**Evaluation design before results are available**
 
-**示範如何解讀結果**
+> To measure how upper headers affect the assignment of columns with repeated labels, we hold column boundaries and lower labels fixed across two methods. Only one method uses the upper headers. We count correct, incorrect and unassigned columns separately for repeated and unique lower labels.
 
-下表為合成算例。兩列各評估相同的 20 個欄位。每欄只有一個狀態，正確與否依預先給定的完整欄位身分判定。
+**Interpreting a synthetic result**
 
-| 判定規則 | 正確 | 錯誤 | 未指派 | 已指派中的正確比例 |
+Both rules below apply to the same 20 columns. Each column has exactly one outcome under each rule. A full column identity specified in advance determines whether an assignment is correct.
+
+| Rule | Correct | Incorrect | Unassigned | Correct among assigned columns |
 | --- | ---: | ---: | ---: | ---: |
-| 規則甲 | 12 | 8 | 0 | 12/20 |
-| 規則乙 | 12 | 3 | 5 | 12/15 |
+| A | 12 | 8 | 0 | 12/20 |
+| B | 12 | 3 | 5 | 12/15 |
 
-> 在相同的 20 個欄位中，兩種規則均正確指派 12 欄。規則乙的錯誤指派比規則甲少 5 欄，未指派則多 5 欄。若僅計入已指派的欄位，正確比例由 60% 升至 80%，但兩者正確指派的欄位總數相同。
+> Both rules correctly assigned 12 of the 20 columns. Rule B made five fewer incorrect assignments and left five more columns unassigned than rule A. Among assigned columns, the proportion correct rose from 60% to 80%. The total number of correct assignments stayed the same.
 
-表中兩列是邊際計數。要寫「原先有 5 個錯誤改為未指派」，還須按欄位識別碼對照兩次結果。單一案例用以展示運算，整體比較用以衡量變化，兩者分開。
+The rows give marginal counts. To say that five previously incorrect assignments became unassigned, pair the two sets of outcomes by column ID. A single column illustrates the calculation. The aggregate comparison measures how the counts change.
 
-## 第二例｜總圖、局部圖與訓練訊號
+## A two-branch model and its training signal
 
-另一個假想方法用來示範雙分支與參數更新的寫法。本例明確給定運算與更新範圍。換成其他研究時，若材料只說「結合」兩個輸入，先畫合流，待運算有依據再展開。
+This second example specifies both the operations and the parameters that training updates. If a source says only that a module “combines” two inputs, draw the junction and leave the operation open until the source identifies it.
 
-**圖前段落**
+**Lead-in**
 
-> 表示擷取模組將輸入 $x$ 轉換為分支甲與分支乙共用的表示 $z$。如圖 3-2（a）所示，分支甲由 $z$ 產生 $a$。分支乙同時接收 $a$ 與 $z$，利用 $a$ 決定各元素的權重，以調整 $z$ 中各項資訊對輸出 $b$ 的影響。
+> The feature extractor maps input $x$ to a representation $z$ shared by branches A and B. In Figure 3-2(a), branch A maps $z$ to $a$. Branch B receives both $a$ and $z$. It uses $a$ to assign a weight to each element of $z$, controlling how much that element contributes to the output $b$.
 
-![圖 3-2　雙分支架構與分支乙的內部運算](../assets/overview-detail.svg)
+![Branch A produces a from z. Branch B takes a and z, computes elementwise weights and produces b. Only branch B updates during training.](../assets/en/overview-detail.svg)
 
-**圖 3-2　雙分支架構與分支乙的內部運算。**（a）實線為產生輸出所需的資料流，虛線為計算訓練損失所需的額外路徑。（b）分支乙以分支甲的輸出計算權重，逐元素調整共用表示。
+**Figure 3-2. Two-branch model and the operations inside branch B.** (a) Solid arrows show the data flow needed to produce the output. Dashed arrows show the additional inputs to the training loss. (b) Branch B computes weights from the output of branch A and applies them element by element to the shared representation.
 
-**局部運算與訓練段落**
+**Operations and training**
 
-> 圖 3-2（b）展開分支乙的兩條輸入路徑。令 $g$ 為權重函數，$h$ 為輸出映射，則分支乙依序計算
+> Figure 3-2(b) traces both inputs through branch B. Let $g$ be the weighting function and $h$ the output mapping. Branch B computes
 
 $$
 w=g(a),\qquad u=z\odot w,\qquad b=h(u).
 $$
 
-> 其中，$w$ 與 $z$ 維度相同，$\odot$ 表示逐元素相乘，$u$ 為加權後的表示。訓練時，系統依輸出 $b$ 與標註 $b^{*}$ 計算損失 $L$，並據此更新分支乙的參數。表示擷取模組及分支甲的參數保持固定。推論時，系統由輸入 $x$ 產生 $b$，無須提供標註。
+> The weights $w$ have the same dimensions as $z$. The operator $\odot$ denotes elementwise multiplication, and $u$ is the weighted representation. During training, the system computes the loss $L$ from the output $b$ and target $b^{*}$ and updates the parameters of branch B. The feature extractor and branch A stay fixed. At inference, the system produces $b$ from $x$ without a target.
 
-**核對重點**　先遮住局部圖，確認總圖中的 $a$ 與 $z$ 各有入口。再遮住總圖，確認局部運算由同一組輸入產生 $b$。虛線表示損失的輸入，參數更新範圍由模組標籤說明。損失形式在材料中未指定，圖文保留 $L$。
+**What to check**
+
+Cover the detail view and find the two inputs $a$ and $z$ to branch B in the overview. Then cover the overview and verify that the detail view produces $b$ from those same inputs. Dashed arrows identify the inputs to the loss. Module labels identify the parameters that change. The source leaves the loss function unspecified, so both the diagram and the text use $L$ throughout.

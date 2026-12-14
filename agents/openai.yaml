@@ -1,4 +1,4 @@
 interface:
-  display_name: "論文寫作與架構圖"
-  short_description: "以正式繁體中文撰寫與精修論文，對齊架構圖、符號、段落與實驗證據"
-  default_prompt: "請使用 $paper-writing-preferences 整理我的材料，讓問題、架構圖、方法和證據彼此對應。"
+  display_name: "Paper Writing Preferences"
+  short_description: "Revise academic prose, figures, and evidence together"
+  default_prompt: "Use $paper-writing-preferences to revise my draft in its original language and align the argument, figures, and evidence."

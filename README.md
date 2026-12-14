@@ -7,7 +7,9 @@
   </picture>
 </a>
 
-**Paper Writing Preferences** is a Codex skill for writing research papers and theses in Traditional Chinese. Turn rough notes into a methods section with editable diagrams, equations and captions that use the same terms.
+**Paper Writing Preferences** is a Codex skill for drafting and reviewing research papers and theses. Turn rough notes into a methods section with editable diagrams, equations and captions that use the same terms.
+
+The [skill instructions](SKILL.md) and guides are in English. Edits stay in the manuscript’s language unless you request a translation. For Traditional Chinese (Taiwan), see the [editing examples](examples/zh-TW/edits.md) and [sample methods section](examples/zh-TW/from-notes.md).
 
 [Full example →](examples/from-notes.md)　[Try one edit →](#try-it)
 
@@ -24,13 +26,13 @@ Both changes can be calculated from the [two synthetic records](examples/evidenc
   <img src="assets/en/02-overview-178mm.svg" width="100%" alt="The three readings 22, 23 and 24 split into the final value 24 and two changes of +1. Their concatenation is the model input.">
 </picture>
 
-[Single-column SVG](assets/en/02-overview-85mm.svg) · [Training vs. inference](assets/en/04-train-infer-178mm.svg) · [All eight diagrams in Traditional Chinese](references/gallery.md)
+[Single-column SVG](assets/en/02-overview-85mm.svg) · [Training vs. inference](assets/en/04-train-infer-178mm.svg) · [All eight diagrams in three widths](references/gallery.md)
 
 ## Install
 
-**Release ZIP.** Under [Releases → v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0), download `paper-writing-preferences-v1.0.0.zip`. Extract the `paper-writing-preferences` folder into `~/.agents/skills/`. Check that `SKILL.md` sits directly inside that folder. The release contains the original skill, examples and checks. The bilingual READMEs, English figures and [full walkthrough](examples/from-notes.md) are available on `main`.
+**Current English edition.** [Download the ZIP from main](https://github.com/Edwarddev0723/paper-writing-preferences/archive/refs/heads/main.zip) and extract it. Rename the extracted folder to `paper-writing-preferences` and place it in `~/.agents/skills/`. Check that `SKILL.md` sits directly inside the folder. [Release v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0) retains the earlier instructions in Traditional Chinese.
 
-**Git installation.** For the latest docs and figures, run this in Bash or Zsh on macOS or Linux. If the skill is already installed, update that checkout instead of installing twice.
+**Install with Git.** Alternatively, run this in Bash or Zsh on macOS or Linux. If the skill is already installed, update that checkout instead of installing twice.
 
 ```sh
 (
@@ -48,11 +50,11 @@ Open a new Codex conversation and select `$paper-writing-preferences`. If it doe
 Paste this into Codex. No manuscript is needed.
 
 ```text
-$paper-writing-preferences 請改成一句正式的論文文字，保留判定條件。
-原稿「超過門檻我們才會保留，剛好等於門檻的還是拿掉。」
+$paper-writing-preferences Rewrite this as one methods sentence. Preserve the decision rule.
+"We keep a score if it goes over the threshold. We drop it if it equals the threshold."
 ```
 
-One valid revision is **「僅保留嚴格大於門檻的數值。」** A value exactly at the threshold is still excluded.
+One valid revision is **“We retain only scores strictly above the threshold.”** A score exactly at the threshold is still excluded.
 
 | If you have… | Start here |
 | --- | --- |
@@ -76,7 +78,7 @@ To draw a similar figure for your own method, attach a paragraph and adapt this 
 
 > $paper-writing-preferences Draw an editable 150 mm overview and an 85 mm detail of the merge. Keep input names consistent. Mark training-only signals and the parameters they update. Write a lead-in, a standalone caption and an explanation. Flag missing definitions outside the manuscript.
 
-If the artwork is final, ask for a figure-to-text review only. The gallery command below regenerates the teaching example.
+If the artwork is final, ask for a figure-to-text review only. The gallery command below regenerates the teaching example in English. Add `--lang zh-TW` for Traditional Chinese.
 
 ## Local checks
 
@@ -93,6 +95,6 @@ The helpers check selected structures and source locations locally. Review the m
 
 ## How we test
 
-The [50 writing prompts](evals/cases.jsonl) and [six longer exercises](evals/transfer.jsonl) are synthetic. Most paired comparisons in the [pilot](evals/PILOT.md) were ties. Human preference has yet to be measured. See the [evaluation protocol](evals/README.md) to run your own comparison.
+The [50 writing prompts](evals/cases.jsonl) and [six longer exercises](evals/transfer.jsonl) are synthetic. Most paired comparisons in the [original pilot](evals/PILOT.md) were ties. Those trials predate the English instructions. Human preference has yet to be measured. See the [evaluation protocol](evals/README.md) to run your own comparison.
 
 [Contribute an example](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE) · [Release checklist](RELEASE.md) · [Skill entry point](SKILL.md)

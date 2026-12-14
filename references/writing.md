@@ -1,76 +1,70 @@
-# 從問題到實驗的論文語體
+# Build the argument from the question to the experiments
 
-需要說明的是設計為何成立。讓每段多做一步推理。若刪掉整段後，下一段的指稱、條件、證據和結論完全不受影響，就檢查是否可以合併或刪除。
+Start with a decision the reader needs to understand. What information would change it? Use that question to explain the design and choose a comparison that can test it.
 
-## 先安排讀者需要的資訊
+## Plan each section
 
-| 段落任務 | 優先保留 | 收束方式 |
+| Section | What the reader needs | Where to end |
 | --- | --- | --- |
-| 摘要 | 應用中要做的決策、造成困難的差異、具體處理方式 | 以可核對的主要比較及其條件收束。未取得結果時依稿件階段寫研究目的 |
-| 緒論 | 領域需求 → 特定任務 → 既有方法遇到的情境 → 技術困難 | 每項貢獻指出處理哪項困難、做了什麼。最後交代後續各章分工 |
-| 相關研究 | 先界定各類方法觀察到什麼，再比較做出決策的依據 | 說明哪一個條件尚無法由現有比較判定，導向下一類方法或本文問題 |
-| 預備知識 | 理解後續推導必需的符號、任務、先備定義 | 用後文會實際引用的量結尾。內容短時可直接放在方法章前段 |
-| 研究方法 | 已知條件、目標、總圖、依相依關係展開的局部運算 | 指出各階段的產物及使用時機，定義評估如何對應研究問題 |
-| 實驗與分析 | 比較問題、資料角色、對照條件、指標、主要現象、關鍵例外 | 交代差異支撐的範圍與仍需區別的解釋 |
-| 結論 | 回答緒論提出的問題，指出靠哪一項設計與哪一組結果回答 | 由仍會改變決策的情形引出下一步，避免重抄貢獻清單 |
+| Abstract | The practical decision, the distinction that makes it hard, and the proposed approach | Give the main verifiable comparison and its conditions. If results are pending, state the aim as appropriate for this draft. |
+| Introduction | Move from a need in the field to a specific task. Show where existing methods struggle and why | Link each contribution to a difficulty and an action. Outline the remaining chapters in a thesis. |
+| Related work | Group methods by the information they observe and compare how they reach a decision | Identify a condition the comparisons leave unresolved. Use it to introduce the next group or the research question. |
+| Preliminaries | Define only the task, terms, and notation needed for the derivation | Finish with a quantity the method will use. Fold a short section into the method if that fits the draft. |
+| Methods | State the assumptions and goal, show the overview, then explain each operation once its inputs are known | Identify what each stage produces, when it is used, and how the evaluation addresses the question. |
+| Experiments and analysis | Give the comparison, the role of each dataset, the controls, the metric, the main observation, and any material exception | State how far the difference supports the claim and which explanations remain plausible. |
+| Conclusion | Answer the opening question with the design choice and results that support the answer | Derive a next step from a condition that could still change the decision. Omit a repeated list of contributions. |
 
-依現稿選擇獨立預備知識章或併入方法章。章數、節數、前作篇數、圖數與貢獻數由材料決定。方法章只寫方法時，將資料版本、實際訓練組合、結果與判定移至實驗章。不要自行移動使用者指定保留的內容。
+Let the material determine the number of chapters, sections, cited studies, figures, and contributions. For a methods-only chapter, reserve dataset versions, training configurations, results, and interpretation for the experiments. Leave any passages the user has asked to keep in their original positions.
 
-## 緒論與貢獻
+## Draft the introduction and contributions
 
-讓一個具體決策貫穿由廣到窄的範圍。先界定什麼情形會使答案改變，再指出既有輸入保留或遺失了哪一項資訊。同一個案例若已能凸顯兩個條件的差異，便不必再補一般背景。
+Carry one concrete decision from the broader context into the task. Identify when the answer changes and which information the current input preserves or loses. If one case already makes the distinction clear, skip extra background.
 
-撰寫前先做一張內部對照表。每列問四件事。
+Before drafting, make a private table with one row per proposed contribution. Answer four questions in each row.
 
-1. 現有輸入無法區分哪兩個對象，或哪兩項設計目標相互牽制？
-2. 本文引入哪個操作，作用在哪裡，改變什麼？
-3. 保留哪些條件、改動哪個因素，才能檢查這項設計？
-4. 哪一種結果會縮小主張，或使現有證據無法回答？
+1. Which two cases look identical given the current inputs, or which design goals compete?
+2. What operation does the study introduce, where does it act, and what does it change?
+3. Which factor should vary, and what must stay fixed to test it?
+4. Which outcome would narrow the claim or leave the question unanswered?
 
-把有共同證據責任的整體與分組觀察合寫。不同模組若共同處理一項困難，可合為一項貢獻。僅有整合工作的部分，精確說明整合點；若有可重現的失效條件，條件推導本身可以承擔獨立貢獻。不要靠重複計數增加貢獻。
+Group overall and subgroup observations that support the same claim. Several modules may address one difficulty together. Count that contribution once. For integration work, identify exactly where the parts connect. Deriving a reproducible failure condition can itself be a contribution.
 
-## 相關研究
+## Compare prior work
 
-按問題與可用資訊分類，同一節內沿同一比較軸展開。先指出這類工作要解決的問題，再逐篇寫出具體操作，最後說明兩篇工作的差別為何影響本文的決策。避免每篇都接一句「仍有不足」。
+Group studies by problem and available information. Keep one basis of comparison within a section. Introduce the shared problem, describe what each method does, and explain why the difference matters to the decision. Skip routine declarations of shortcomings.
 
-- 使用數字引文格式時，沿用正文的作者稱法及編號機制。句子可由「〈作者〉等人 [編號] 以〈依據〉辨識〈對象〉」展開，下一句指出比較對象改用了哪種資訊。若原稿採英文署名，沿用 et al. 的格式。尖括號與編號僅供規劃，交稿時不得殘留。
-- 每個引文緊跟它支持的子句。論文證明的能力與作者從對照得出的推論分句書寫。只見摘要時，勿補進摘要未載的步驟、數字或因果解釋。
-- 最接近的工作先寫已能完成什麼，再固定輸入、輸出或評分對象中的一項說明本文換了哪一項。查閱範圍有限時，用具體的未決問題取代「首次」或「從未」。
-- 比較表用平行短語。每欄應能改變研究定位，例如輸入資訊、比較單位、評估依據。全文查無明確資訊時標「未說明」，不要填「無」。表後說出讀者從欄位組合能推出的差異，不逐格重念。
+- Follow the draft's author names and citation numbering. In a numbered style, name the authors, place the citation by the supported clause, and identify the information used to recognize the target. Explain what information the next method uses. Preserve *et al.* where used. Remove planning placeholders before delivery. See the [Traditional Chinese citation example](../examples/zh-TW/edits.md#scholarly-usage).
+- Separate what a source demonstrates from the inference drawn in the manuscript. An abstract supports only the steps, numbers, and explanations it actually reports.
+- For the closest study, acknowledge its demonstrated capability. Hold one aspect fixed, such as the input, output, or item scored, and identify what changes here. With limited coverage of the literature, state the open question and avoid claims of priority or universal absence.
+- Use parallel phrases in a comparison table. Choose columns that affect the paper's position, such as inputs, units of comparison, and evaluation criteria. If the full text leaves a detail unspecified, mark it "unreported." Reserve "none" for a confirmed absence. Explain the implication of the combined entries once.
 
-## 方法與實驗
+## Explain the method
 
-**方法段落。** 若分支前的條件直接決定後續處理，先給條件，再給分支。若一連串公式共同完成一個運算，先說共同目的，依相依順序列式，再交代輸出。跨段落用上一段輸出的名稱起句，避免連續使用「首先、接著、最後」替代關係。詳見[圖文對照](figures.md)。
+Give a branch condition before describing the paths it selects. For equations that implement one operation, state the shared purpose, present the equations in dependency order, then name the output. Use that output to introduce the next paragraph when it supplies the next input. See [figures and equations](figures.md).
 
-**實驗段落。** 先指出比較要隔離的因素，交代共同起點與改動項。報整體差異後，挑一個足以改變判讀的子群或反例。樣本組成、量測範圍、控制變因不同時分開敘述。同一數表可回答多個問題，但每次引用須負責不同推論。
+## Interpret the experiments
 
-| 比較 | 能說明 | 需避免的跳躍 |
+Name the factor under study, the common starting point, and what changes. Report the overall difference, then include a subgroup or counterexample if it changes the interpretation. Discuss comparisons separately when sample composition, measurement range, or controls differ. Reuse a table only when it supports a distinct inference.
+
+| Design | Supported inference | Limit |
 | --- | --- | --- |
-| 主方法與基準 | 同一資料與評估條件下的整體差異 | 將多項同時改動歸給單一模組 |
-| 逐項移除 | 在其餘設定固定下，該項有無時的差異 | 把局部對照推成所有組合都必要 |
-| 參數分析 | 指定範圍內的趨勢與取捨 | 把測試集最好的點當成預先選定值 |
-| 同一樣本的前後對照 | 哪些個案改善、退步或未改變 | 用兩組邊際總數推算個別轉移 |
-| 條件式比率 | 符合納入規則的樣本表現 | 忽略被排除的樣本與涵蓋率 |
+| Proposed method and baseline | Overall difference under the same data and evaluation conditions | Simultaneous changes prevent attribution to one module. |
+| One-at-a-time ablation | Difference with and without a component while other settings stay fixed | Necessity in other configurations remains open. |
+| Parameter sweep | Trends and trade-offs over the tested range | Label a setting chosen for the best test score as selected after seeing the results. |
+| Paired observations | Which cases improved, regressed, or stayed the same | Marginal totals alone cannot recover individual transitions. |
+| Conditional rate | Performance among eligible samples | Account for exclusions and report coverage. |
 
-比率列清分子、分母與單位。兩個百分比相減用百分點。逐筆平均、逐群平均及先加總再取比率分開處理。統計顯著需有對應檢定。把可能機制寫為可區分的解釋。若沒有足夠對照，可在說清楚觀察後停筆。
+Give the numerator, denominator, and unit for each rate. Express differences between percentages in percentage points. Distinguish averages over observations, averages over groups, and ratios of pooled totals. Claim statistical significance only with a corresponding test. Present possible mechanisms as explanations a comparison could distinguish. If the controls are insufficient, stop at the observation.
 
-## 正式而自然的中文
+## Edit for the manuscript's language
 
-優先用具體動詞「界定、保留、合併、估計、比較、傳入、計算」。研究決策可用「本研究」，篇章安排可用「本文」，實際運算用模組或資料作主詞。首次定義重要術語時依現稿附英文，後文同一概念採同一譯名。勿把不同操作改成同一術語。
+For Traditional Chinese (Taiwan), favor concrete verbs. Use the study as the subject of research decisions, the paper for chapter organization, and the documented module or quantity for an operation. Follow the draft's practice for English terms at first mention. Use one translation per concept and distinct terms for distinct operations. See [word choices](../examples/zh-TW/edits.md#scholarly-usage) and [column header revisions](../examples/zh-TW/edits.md#column-headers).
 
-| 易造成誤解的句子 | 改寫示例或處理方式 | 判斷依據 |
-| --- | --- | --- |
-| 我們先來看一下兩欄到底差在哪裡。 | 兩欄的下層欄名相同，所屬的上層欄名分別為平日與假日。 | 直接指出差異 |
-| 藉由進行區間歸屬關係之判定以達成欄名之建構。 | 系統依欄中心所在的區間決定上層欄名，再與下層欄名組合。 | 說清操作次序 |
-| 值得注意的是，這絕對不能證明系統已經很準。 | 此處的正確率以已指派欄名的欄位為分母。 | 把影響解讀的條件寫入定義 |
-| 我們試了很多次，發現加上這個好像比較好。 | 在相同輸入下，加入上層欄名後，兩個同名欄位可分別識別。 | 僅適用於例中已展示的差別 |
-| 由表中可以顯而易見，本方法有效提升整體效能。 | 分別報告正確、錯誤及未指派的欄位數，並指出涵蓋率是否改變。 | 這是改稿動作，取得數據後再寫正文 |
+In English, keep the reasoning intact and use clear subjects and short verbs. "The two columns share the same label. We use the parent header to distinguish them."
 
-英文稿沿用相同推理順序，採明確主詞和短動詞。例句可寫為 “The two columns share the same label. We use the parent header to distinguish them.” 保留目標語言的慣用語序。
+## Trim the draft
 
-## 最後一次刪修
-
-- 把「為避免讀者誤會」後真正重要的條件移到定義旁。保留會改變結論的反例。
-- 刪除無資訊的「眾所皆知」「不難發現」「十分重要」。將形容詞換成可觀察的變化。
-- 一個長句若同時包含輸入、運算、結果和推測，先在運算結果後斷句，再判斷推測有沒有證據。
-- 檢查每段末句。能由上一句直接複誦的結尾可刪；能說明下一步需要哪個量的結尾應保留。
+- Put a condition beside the definition it qualifies. Keep counterexamples that affect the conclusion.
+- Cut expressions of obviousness or importance. Replace vague praise with an observable change.
+- If a sentence combines inputs, operation, result, and speculation, split after the result. Check the evidence for the proposed explanation.
+- Keep an ending that identifies a quantity needed next. Cut a restatement. If removing a paragraph leaves every later reference, condition, piece of evidence, and conclusion intact, consider merging or deleting it.

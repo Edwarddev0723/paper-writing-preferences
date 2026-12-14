@@ -1,110 +1,117 @@
-# 用同一個例子安排八種圖
+# Eight figures for one temperature prediction problem
 
-下列皆為原創教學示例。每一張只解釋一個問題，不要求同一篇論文使用全部圖。依手稿的資訊結構選圖，將範例、模組、公式與條件一併替換。不要將教學假設當成使用者的實驗。
+Each figure answers a different question. Choose the ones your reader needs and replace the examples, modules, formulas and conditions with those of your study.
 
-各圖有 85、150、178 mm 三個實際寬度。單欄版重新分行或改為上下排列，文字採 8、9、10 pt。選最接近且不超過正文可用寬度的版本，檢查字型替代與下標。舊有 [表頭](../assets/header-alignment.svg) 與 [雙分支](../assets/overview-detail.svg) 圖只適合 178 mm 全寬，勿直接縮為單欄。
+All eight diagrams are original teaching examples with synthetic data. Figures 1, 6 and 7 illustrate how a fourth reading supplies a label. The [two records in the walkthrough](../examples/evidence/observations.csv) contain only the first three readings and their changes.
 
-## 1　問題示意
+Each diagram comes in three widths, 85, 150 and 178 mm. The single-column layouts wrap labels or stack panels to keep type at 8, 9 or 10 pt. Use the widest version that fits your column and check for font substitutions and missing subscripts. The [header assignment](../assets/en/header-alignment.svg) and [two-branch model](../assets/en/overview-detail.svg) examples require the full 178 mm. Redraw them for a narrower column.
 
-兩組室溫的第三次讀值均為 24 °C，先前的變化方向卻相反。
+## 1. Why the third reading is ambiguous
 
-![問題示意](../assets/gallery/01-pair-178mm.svg)
+Both series reach 24 °C at the third reading. Which one was rising?
 
-**圖說**　相同末次讀值下的兩組室溫序列。圓點為前三次輸入，空心菱形為下一次觀測。
+![Series A rises from 22 to 24 °C and B falls from 26 to 24 °C. Their next readings are 25 and 23 °C respectively.](../assets/en/01-pair-178mm.svg)
 
-甲的室溫由 22 °C 升至 24 °C，乙則由 26 °C 降至 24 °C。僅以第三次讀值作為輸入，無法區分這兩段歷程。兩個例子只能展示輸入差異，預測能力須另行比較。
+**Caption.** Two room temperature series with the same final input. Dots mark the first three readings. Open diamonds mark the next observation.
 
-[85 mm](../assets/gallery/01-pair-85mm.svg) · [150 mm](../assets/gallery/01-pair-150mm.svg) · [178 mm](../assets/gallery/01-pair-178mm.svg)
+Series A rose from 22 °C to 24 °C, while B fell from 26 °C to 24 °C. A model given only the third reading cannot distinguish these histories. Measuring predictive accuracy requires a separate comparison.
 
-## 2　總架構
+[85 mm](../assets/en/01-pair-85mm.svg) · [150 mm](../assets/en/01-pair-150mm.svg) · [178 mm](../assets/en/01-pair-178mm.svg)
 
-為同時保留目前室溫與近期變化，將前三次等間隔讀值分成兩條路徑。
+## 2. Model overview
 
-![總架構](../assets/gallery/02-overview-178mm.svg)
+The first three readings, taken at equal intervals, follow two paths to preserve both the current temperature and the recent trend.
 
-**圖說**　室溫變化的預測架構。一路保留第三次讀值，另一路由差分模組 D 計算兩段溫差。
+![The upper path retains 24. The lower path computes two changes of +1. Logistic regression receives the three values together.](../assets/en/02-overview-178mm.svg)
 
-將末次讀值與兩段溫差依序串接為 z，輸入邏輯斯迴歸模型，得到升溫機率 p。例甲的 z 為 (24, +1, +1)。
+**Caption.** Predicting a rise in room temperature. One branch keeps the third reading. The other uses the differencing module $D$ to compute the two temperature changes.
 
-[85 mm](../assets/gallery/02-overview-85mm.svg) · [150 mm](../assets/gallery/02-overview-150mm.svg) · [178 mm](../assets/gallery/02-overview-178mm.svg)
+Concatenating the last reading and the two changes in order gives the input vector $z$. For A, $z=(24,+1,+1)$. Logistic regression uses $z$ to estimate the probability $p$ of a rise.
 
-## 3　局部模組
+[85 mm](../assets/en/02-overview-85mm.svg) · [150 mm](../assets/en/02-overview-150mm.svg) · [178 mm](../assets/en/02-overview-178mm.svg)
 
-差分模組 D 將三次室溫讀值轉為兩段相鄰溫差。
+## 3. Inside the differencing module
 
-![局部模組](../assets/gallery/03-module-178mm.svg)
+Module $D$ converts three temperature readings into two changes between consecutive readings.
 
-**圖說**　差分模組的兩項運算。（a）例甲的室溫連續上升。（b）例乙的室溫連續下降。
+![The module computes 23 minus 22 and 24 minus 23 for A, then 25 minus 26 and 24 minus 25 for B.](../assets/en/03-module-178mm.svg)
 
-每段溫差以後一次讀值減去前一次讀值。兩例依序得到 (+1, +1) 與 (−1, −1)，再與各自的第三次讀值串接。
+**Caption.** Two successive differences in module $D$. (a) The temperature rises at both steps in A. (b) It falls at both steps in B.
 
-[85 mm](../assets/gallery/03-module-85mm.svg) · [150 mm](../assets/gallery/03-module-150mm.svg) · [178 mm](../assets/gallery/03-module-178mm.svg)
+Subtract the earlier reading from the later one in each interval. The resulting pairs are $(+1,+1)$ for A and $(-1,-1)$ for B. In each series, append the pair to the third reading.
 
-## 4　訓練與推論
+[85 mm](../assets/en/03-module-85mm.svg) · [150 mm](../assets/en/03-module-150mm.svg) · [178 mm](../assets/en/03-module-178mm.svg)
 
-預測所需的前三次讀值在兩個階段皆可取得，下一次觀測則用於建構監督訊號。
+## 4. Training and inference
 
-![訓練與推論](../assets/gallery/04-train-infer-178mm.svg)
+Both stages have access to the first three readings. The next observation supplies the training label.
 
-**圖說**　訓練與推論流程。實線為資料流，虛線為標註路徑。
+![Training uses p and y to compute the loss and update w and b. Inference returns p with both parameters fixed.](../assets/en/04-train-infer-178mm.svg)
 
-訓練時，由預測機率 p 與標註 y 計算損失 L，僅更新權重 w 與偏差 b。推論時固定這兩項參數，輸出 p。
+**Caption.** Training and inference for predicting a rise in temperature. Solid arrows show data flow. The dashed arrow carries the label.
 
-[85 mm](../assets/gallery/04-train-infer-85mm.svg) · [150 mm](../assets/gallery/04-train-infer-150mm.svg) · [178 mm](../assets/gallery/04-train-infer-178mm.svg)
+Training computes the loss $L$ from the predicted probability $p$ and label $y$ and updates only the weights $w$ and bias $b$. At inference, the model holds both fixed and returns $p$.
 
-## 5　基準與新方法
+[85 mm](../assets/en/04-train-infer-85mm.svg) · [150 mm](../assets/en/04-train-infer-150mm.svg) · [178 mm](../assets/en/04-train-infer-178mm.svg)
 
-固定兩組原始序列，比較兩種方法實際提供給分類器的資訊。
+## 5. Baseline and full model
 
-![基準與新方法](../assets/gallery/05-baseline-178mm.svg)
+Hold the two series fixed and compare the features that each method passes to the classifier.
 
-**圖說**　基準與完整方法的輸入表示。（a）僅保留末次室溫。（b）另加入兩段溫差。
+![The baseline receives 24 for both series. The full model also receives two positive changes for A or two negative changes for B.](../assets/en/05-baseline-178mm.svg)
 
-基準方法對兩例的輸入相同。加入溫差後，兩例的表示不同。兩例是否會得到不同機率，仍取決於模型參數。
+**Caption.** Inputs to the baseline and full model. (a) The baseline retains only the latest temperature. (b) The full model also retains the two changes.
 
-[85 mm](../assets/gallery/05-baseline-85mm.svg) · [150 mm](../assets/gallery/05-baseline-150mm.svg) · [178 mm](../assets/gallery/05-baseline-178mm.svg)
+The baseline receives identical inputs for A and B. Adding the changes gives the two series different representations. Whether the predicted probabilities differ still depends on the fitted parameters.
 
-## 6　多階段時序
+[85 mm](../assets/en/05-baseline-85mm.svg) · [150 mm](../assets/en/05-baseline-150mm.svg) · [178 mm](../assets/en/05-baseline-178mm.svg)
 
-以例甲說明預測與事後核對的時間順序。
+## 6. When the label becomes available
 
-![多階段時序](../assets/gallery/06-stages-178mm.svg)
+Follow series A from the first reading through prediction and the subsequent check.
 
-**圖說**　讀值累積、產生預測與事後核對的先後關係。
+![The model records p after the third reading of 24 °C. Only when the fourth reading of 25 °C arrives can the observer label the outcome as a rise.](../assets/en/06-stages-178mm.svg)
 
-取得第三次讀值後即以固定參數計算並保存 p。第四次讀值為 25 °C，高於 24 °C，故事後標註為升溫。第四次讀值不進入預測路徑。
+**Caption.** Timing of the observations, prediction and outcome check for series A.
 
-[85 mm](../assets/gallery/06-stages-85mm.svg) · [150 mm](../assets/gallery/06-stages-150mm.svg) · [178 mm](../assets/gallery/06-stages-178mm.svg)
+As soon as the third reading arrives, the model uses fixed parameters to compute and store $p$. The fourth reading of 25 °C exceeds 24 °C, so the outcome is a rise. The fourth reading stays outside the prediction path.
 
-## 7　損失與監督
+[85 mm](../assets/en/06-stages-85mm.svg) · [150 mm](../assets/en/06-stages-150mm.svg) · [178 mm](../assets/en/06-stages-178mm.svg)
 
-將下一次室溫高於本次室溫的事件記為 y = 1，持平或下降則記為 y = 0。
+## 7. Loss and supervision
 
-![損失與監督](../assets/gallery/07-loss-178mm.svg)
+Set $y=1$ if the next reading exceeds the current one. Set $y=0$ if the temperature stays the same or falls.
 
-**圖說**　二元交叉熵的預測與標註來源。虛線標示標註輸入。
+![The first three readings yield p. Comparing the fourth and third readings gives y. Binary cross-entropy uses both p and y.](../assets/en/07-loss-178mm.svg)
 
-對於升溫的例甲，損失為 −log p。對於未升溫的例乙，損失為 −log(1 − p)。兩式中的 p 分別由各自的前三次讀值計算。
+**Caption.** Sources of the prediction and label for binary cross-entropy. The dashed arrow carries the label.
 
-[85 mm](../assets/gallery/07-loss-85mm.svg) · [150 mm](../assets/gallery/07-loss-150mm.svg) · [178 mm](../assets/gallery/07-loss-178mm.svg)
+In A, the temperature rises and the loss is $-\log p$. In B, the temperature falls and the loss is $-\log(1-p)$. In each expression, $p$ comes from the first three readings of the corresponding series.
 
-## 8　消融比較
+[85 mm](../assets/en/07-loss-85mm.svg) · [150 mm](../assets/en/07-loss-150mm.svg) · [178 mm](../assets/en/07-loss-178mm.svg)
 
-為檢查兩段溫差各自提供的資訊，在相同資料切分與評估方式下逐項移除輸入。
+## 8. Ablation design
 
-![消融比較](../assets/gallery/08-ablation-178mm.svg)
+To examine the contribution of each change, vary the input features while holding the data split and evaluation procedure fixed.
 
-**圖說**　不同輸入組合的消融設計。實心圓表示保留，短線表示移除。
+![All four models retain the third reading. They also retain both changes, only the second, only the first or neither.](../assets/en/08-ablation-178mm.svg)
 
-各組分別重新訓練。完整方法與單項移除組的比較，可檢查保留另一段溫差時的差異。僅保留第三次讀值的基準組則同時移除兩段溫差。
+**Caption.** Feature combinations for the ablation study. A filled circle marks a retained feature and a dash marks an omitted one.
 
-[85 mm](../assets/gallery/08-ablation-85mm.svg) · [150 mm](../assets/gallery/08-ablation-150mm.svg) · [178 mm](../assets/gallery/08-ablation-178mm.svg)
+Retrain each model separately. Compare the full model with each model that omits one change to assess that feature's contribution while retaining the other. The baseline omits both changes and keeps only the third reading.
 
-## 重建圖稿
+[85 mm](../assets/en/08-ablation-85mm.svg) · [150 mm](../assets/en/08-ablation-150mm.svg) · [178 mm](../assets/en/08-ablation-178mm.svg)
+
+## Regenerate the figures
+
+Run these commands from the repository root. The first exports the 85 mm module diagram to a separate directory. The other two compare the bundled English and Traditional Chinese galleries with fresh renders.
 
 ```sh
-python3 scripts/render_gallery.py --output-dir "$HOME/paper-figure-examples" --figure 03-module --width 85
-python3 scripts/render_gallery.py --check
+python3 scripts/render_gallery.py --lang en --output-dir "$HOME/paper-figure-examples" --figure 03-module --width 85
+python3 scripts/render_gallery.py --lang en --check
+python3 scripts/render_gallery.py --lang zh-TW --check
 ```
 
-檔案可用向量編輯器編修。若需批次重排，先複製生成器及[配色設定](../assets/gallery/paper-palette.yaml)，保留相對路徑。重建後檢查實際輸出尺寸、灰階圖、箭頭端點、符號與文字。`--check` 僅驗證生成結果能否重建。
+The generator exports English by default. For Traditional Chinese, add `--lang zh-TW` and choose a separate output directory because the two editions use identical filenames. With no language or output directory specified, `--check` verifies both galleries. It tests reproducibility only. Inspect the exported dimensions, grayscale appearance, arrow endpoints, symbols and text yourself.
+
+Edit individual SVGs in a vector editor. To change layouts across several figures, copy the [generator](../scripts/render_gallery.py), [palette](../assets/gallery/paper-palette.yaml) and [Traditional Chinese labels](../assets/gallery/labels.zh-TW.json) together and preserve their relative paths.

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="85mm" height="88.90000mm" viewBox="0 0 240.94488 252" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">Inputs to the baseline and full models</title>
+  <desc id="description">The two synthetic examples share a final input reading of 24 °C. Including the two changes gives logistic regression distinct inputs. This comparison shows only the inputs.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="divider">
+    <polyline points="8.00,112.00 232.94,112.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="baseline">
+    <text x="120.472" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">(a) Baseline · Last reading only</text>
+    <text x="58" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Readings x</text>
+    <text x="163.212" y="35" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Input x₃</text>
+    <text x="8" y="57" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">A</text>
+    <text x="58" y="57" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(22, 23, 24)</text>
+    <polyline points="89.00,54.00 123.21,54.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="127.21,54.00 122.21,51.60 122.21,56.40" />
+    <rect x="130.212" y="43" width="66" height="22" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="163.212" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <text x="8" y="89" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">B</text>
+    <text x="58" y="89" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(26, 25, 24)</text>
+    <polyline points="89.00,86.00 123.21,86.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="127.21,86.00 122.21,83.60 122.21,88.40" />
+    <rect x="130.212" y="75" width="66" height="22" rx="0" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="163.212" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">24</text>
+    <polyline points="201.21,54.00 205.21,54.00 205.21,86.00 201.21,86.00" fill="none" stroke="#455769" stroke-width="0.85" />
+    <text x="215.212" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">=</text>
+  </g>
+  <g id="full">
+    <text x="120.472" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#185A95">(b) Full model · Add both changes</text>
+    <text x="58" y="147" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Readings x</text>
+    <text x="163.212" y="147" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Input z</text>
+    <text x="8" y="169" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">A</text>
+    <text x="58" y="169" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(22, 23, 24)</text>
+    <polyline points="89.00,166.00 123.21,166.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="127.21,166.00 122.21,163.60 122.21,168.40" />
+    <rect x="130.212" y="155" width="66" height="22" rx="0" fill="#EDF5FD" stroke="#185A95" stroke-width="0.9" />
+    <text x="163.212" y="169" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">(24, +1, +1)</text>
+    <text x="8" y="201" text-anchor="start" font-size="9" font-weight="700" fill="#202B38">B</text>
+    <text x="58" y="201" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">(26, 25, 24)</text>
+    <polyline points="89.00,198.00 123.21,198.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="127.21,198.00 122.21,195.60 122.21,200.40" />
+    <rect x="130.212" y="187" width="66" height="22" rx="0" fill="#EDF5FD" stroke="#185A95" stroke-width="0.9" />
+    <text x="163.212" y="201" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">(24, −1, −1)</text>
+    <polyline points="201.21,166.00 205.21,166.00 205.21,198.00 201.21,198.00" fill="none" stroke="#455769" stroke-width="0.85" />
+    <text x="215.212" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">≠</text>
+  </g>
+  <g id="control">
+    <text x="120.472" y="242" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Both use logistic regression. Readings and changes are in °C.</text>
+  </g>
+</svg>
