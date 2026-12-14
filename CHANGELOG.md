@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Matched the cover, architecture diagram and training/inference diagram to each README language, with single-column diagrams for small screens.
 - Added a bilingual introduction, a social preview and a complete worked example on the default branch. The v1.0.0 archive remains unchanged.
 
 ## 1.0.0

@@ -1,6 +1,8 @@
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from scripts import verify_release as vr
@@ -22,6 +24,44 @@ class ReleaseTest(unittest.TestCase):
             vr.package(self.bundle, a)
         with self.assertRaises(ValueError):
             vr.package({**self.bundle, "notes.txt": b"sample"}, self.base / "c.zip")
+
+    def test_localized_readme_figures(self):
+        for name, lang, cover, diagram in [
+            ("README.md", "en", "assets/en", "assets/en"),
+            ("README.zh-TW.md", "zh-Hant", "assets", "assets/gallery"),
+        ]:
+            text = self.bundle[name].decode()
+            sources = re.findall(r'<source [^>]*srcset="([^"]+)"', text)
+            images = re.findall(r'<img [^>]*src="([^"]+)"', text)
+            for paths, banner, width in [
+                (sources, "cover-mobile", 85),
+                (images, "social-preview", 178),
+            ]:
+                self.assertEqual(
+                    paths,
+                    [
+                        f"{cover}/{banner}.svg",
+                        f"{diagram}/02-overview-{width}mm.svg",
+                        f"{diagram}/04-train-infer-{width}mm.svg",
+                    ],
+                )
+                for path in paths:
+                    svg = ET.fromstring(self.bundle[path])
+                    self.assertEqual(
+                        svg.get("{http://www.w3.org/XML/1998/namespace}lang"), lang
+                    )
+                    labels = "".join(svg.itertext())
+                    self.assertEqual(
+                        bool(re.search(r"[\u4e00-\u9fff]", labels)), lang == "zh-Hant"
+                    )
+                chart = ET.fromstring(self.bundle[paths[0]]).find(
+                    ".//*[@id='two-histories']"
+                )
+                self.assertIsNotNone(chart)
+                self.assertEqual(
+                    re.findall(r"\d+", " ".join(chart.itertext())),
+                    ["26", "25", "22", "23", "24"],
+                )
 
     def test_links_and_redirection(self):
         for name, content in self.bundle.items():

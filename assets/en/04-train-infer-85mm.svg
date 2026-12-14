@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="85mm" height="79.37500mm" viewBox="0 0 240.94488 225" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description" data-palette-id="temperature-v1" data-palette-sha256="be1b4049076053e5ff5e795d2369a124b6b25def0e5c9a75a5d11bd4829f4df3">
+  <title id="title">Training and inference for room temperature prediction</title>
+  <desc id="description">In this synthetic example, both stages calculate the differences d and concatenate x₃ and d to form z. Training uses the predicted probability p and label y to compute loss L and updates only w and b. Inference keeps the learned parameters fixed and requires no label. Solid arrows show data flow. The dashed arrow carries the label.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="training">
+    <text x="10" y="16" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(a) Training</text>
+    <text x="230.945" y="16" text-anchor="end" font-size="9" font-weight="700" fill="#92400E">Update only w and b</text>
+    <text x="20" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">x</text>
+    <polyline points="26.00,50.00 33.00,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="37.00,50.00 32.00,47.60 32.00,52.40" />
+    <rect x="39" y="30" width="68" height="40" rx="3" fill="#EDF5FD" stroke="#185A95" stroke-width="1.2" />
+    <text x="73" y="41" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">Compute d</text>
+    <text x="73" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">Join x₃ and d</text>
+    <text x="73" y="64" text-anchor="middle" font-size="8" font-weight="400" fill="#185A95">Fixed steps</text>
+    <polyline points="107.00,50.00 118.00,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="122.00,50.00 117.00,47.60 117.00,52.40" />
+    <text x="115.5" y="44" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">z</text>
+    <rect x="124" y="30" width="64" height="40" rx="3" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="156" y="41" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">Logistic</text>
+    <text x="156" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">regression</text>
+    <text x="156" y="64" text-anchor="middle" font-size="8" font-weight="400" fill="#202B38">w, b</text>
+    <polyline points="188.00,50.00 210.94,50.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="214.94,50.00 209.94,47.60 209.94,52.40" />
+    <text x="223.945" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">p</text>
+    <text x="16" y="99" text-anchor="start" font-size="9" font-weight="700" fill="#92400E">Label y</text>
+    <polyline points="54.00,96.00 86.00,96.00" fill="none" stroke="#92400E" stroke-width="1.2" stroke-dasharray="4 2" />
+    <polygon fill="#92400E" points="90.00,96.00 85.00,93.60 85.00,98.40" />
+    <text x="117" y="99" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">Loss L</text>
+    <polyline points="223.94,59.00 223.94,96.00 148.00,96.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="144.00,96.00 149.00,98.40 149.00,93.60" />
+    <polyline points="10.00,115.00 230.94,115.00" fill="none" stroke="#C6D0D9" stroke-width="0.85" />
+  </g>
+  <g id="inference">
+    <text x="10" y="137" text-anchor="start" font-size="10" font-weight="700" fill="#202B38">(b) Inference</text>
+    <text x="230.945" y="137" text-anchor="end" font-size="9" font-weight="700" fill="#455769">Keep the learned w and b fixed</text>
+    <text x="20" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">x</text>
+    <polyline points="26.00,171.00 33.00,171.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="37.00,171.00 32.00,168.60 32.00,173.40" />
+    <rect x="39" y="151" width="68" height="40" rx="3" fill="#EDF5FD" stroke="#185A95" stroke-width="1.2" />
+    <text x="73" y="162" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">Compute d</text>
+    <text x="73" y="174" text-anchor="middle" font-size="9" font-weight="700" fill="#185A95">Join x₃ and d</text>
+    <text x="73" y="185" text-anchor="middle" font-size="8" font-weight="400" fill="#185A95">Fixed steps</text>
+    <polyline points="107.00,171.00 118.00,171.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="122.00,171.00 117.00,168.60 117.00,173.40" />
+    <text x="115.5" y="165" text-anchor="middle" font-size="9" font-weight="400" fill="#202B38">z</text>
+    <rect x="124" y="151" width="64" height="40" rx="3" fill="#FFFFFF" stroke="#63778D" stroke-width="0.9" />
+    <text x="156" y="162" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">Logistic</text>
+    <text x="156" y="174" text-anchor="middle" font-size="9" font-weight="700" fill="#202B38">regression</text>
+    <text x="156" y="185" text-anchor="middle" font-size="8" font-weight="400" fill="#202B38">w, b</text>
+    <polyline points="188.00,171.00 210.94,171.00" fill="none" stroke="#202B38" stroke-width="1.2" />
+    <polygon fill="#202B38" points="214.94,171.00 209.94,168.60 209.94,173.40" />
+    <text x="223.945" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#202B38">p</text>
+  </g>
+  <g id="legend">
+    <text x="120.472" y="205" text-anchor="middle" font-size="8" font-weight="400" fill="#455769">Solid arrows show data flow. The dashed arrow carries y.</text>
+  </g>
+</svg>

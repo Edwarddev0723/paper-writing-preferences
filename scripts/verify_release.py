@@ -23,6 +23,9 @@ FILES = set(
     """
 .gitignore CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.zh-TW.md
 RELEASE.md SECURITY.md SKILL.md agents/openai.yaml
+assets/cover-mobile.svg assets/en/cover-mobile.svg assets/en/social-preview.svg
+assets/en/02-overview-85mm.svg assets/en/02-overview-178mm.svg
+assets/en/04-train-infer-85mm.svg assets/en/04-train-infer-178mm.svg
 assets/gallery/paper-palette.yaml assets/profile.example.json
 assets/header-alignment.svg assets/overview-detail.svg assets/social-preview.svg
 evals/README.md evals/cases.jsonl evals/transfer.jsonl evals/PILOT.md

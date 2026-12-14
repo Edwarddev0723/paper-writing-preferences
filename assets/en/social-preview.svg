@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title description" xml:lang="en" font-family="Arial, Helvetica, sans-serif" fill="#202B38">
+  <title id="title">Paper Writing Preferences · Revising a claim using two temperature records</title>
+  <desc id="description">The original sentence claims better forecast accuracy, but the example contains only readings. Series A rises from 22 to 24 °C and B falls from 26 to 24 °C. The revision reports the two trends.</desc>
+  <rect width="1280" height="640" fill="#FFFFFF"/>
+  <g id="masthead">
+    <g transform="translate(66 47)" fill="none" stroke="#185A95" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 0H32L48 16V55H0Z M32 0V16H48"/>
+      <path d="M9 41L22 28L36 37"/>
+      <g fill="#185A95" stroke="none"><circle cx="9" cy="41" r="4"/><circle cx="22" cy="28" r="4"/><circle cx="36" cy="37" r="4"/></g>
+    </g>
+    <text x="137" y="92" font-size="48" font-weight="700" letter-spacing="-1.2">Paper Writing Preferences</text>
+    <text x="1214" y="87" text-anchor="end" fill="#185A95" font-size="26" font-weight="700">CODEX SKILL</text>
+    <path d="M66 139H1214" stroke="#C6D0D9" stroke-width="2.3"/>
+  </g>
+  <g id="revision">
+    <text x="66" y="192" font-size="26" fill="#92400E" font-weight="700">Before</text>
+    <g font-size="36" fill="#455769">
+      <text x="66" y="239">Adding temperature differences</text>
+      <text x="66" y="283">improves forecast accuracy.</text>
+    </g>
+    <path d="M66 271H515" stroke="#92400E" stroke-width="3.8"/>
+    <text x="66" y="328" font-size="26" fill="#92400E">The data contain no forecasts.</text>
+    <text x="66" y="389" font-size="26" fill="#185A95" font-weight="700">After</text>
+    <g font-size="38" font-weight="700">
+      <text x="66" y="444">Both series end at 24 °C.</text>
+      <text x="66" y="494">A rose while B fell.</text>
+    </g>
+  </g>
+  <g id="two-histories">
+    <rect x="646" y="180" width="568" height="338" rx="14" fill="#EDF5FD"/>
+    <path d="M758 244L897 296.5L1036 349" fill="none" stroke="#455769" stroke-width="4" stroke-dasharray="12 8"/>
+    <path d="M758 454L897 401.5L1036 349" fill="none" stroke="#185A95" stroke-width="4"/>
+    <g fill="#455769">
+      <rect x="748" y="234" width="20" height="20"/><rect x="887" y="286.5" width="20" height="20"/>
+      <g font-size="26" font-weight="700"><text x="688" y="253">B</text><text x="740" y="220">26</text><text x="881" y="272">25</text></g>
+    </g>
+    <g fill="#185A95">
+      <circle cx="758" cy="454" r="11"/><circle cx="897" cy="401.5" r="11"/>
+      <g font-size="26" font-weight="700"><text x="688" y="463">A</text><text x="740" y="496">22</text><text x="881" y="443">23</text></g>
+    </g>
+    <circle cx="1036" cy="349" r="14" fill="#FFFFFF" stroke="#202B38" stroke-width="4"/>
+    <text x="1072" y="364" font-size="42" font-weight="700">24 °C</text>
+  </g>
+  <path d="M66 554H1214" stroke="#C6D0D9" stroke-width="2.3"/>
+  <g font-size="26" font-weight="700">
+    <text x="66" y="604" fill="#185A95">Writing in Traditional Chinese</text>
+    <text x="1214" y="604" text-anchor="end" fill="#455769">Methods  ·  Equations  ·  Editable SVGs</text>
+  </g>
+</svg>

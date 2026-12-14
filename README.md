@@ -1,6 +1,11 @@
 **[繁體中文](README.zh-TW.md)** · [Install](#install) · [Demo](examples/from-notes.md) · [Figures](references/gallery.md) · [Pilot](evals/PILOT.md)
 
-[![Paper Writing Preferences. Two temperature histories end at 24 °C. The revision describes their opposite trends and drops an unsupported claim about accuracy.](assets/social-preview.svg)](examples/from-notes.md)
+<a href="examples/from-notes.md">
+  <picture>
+    <source media="(max-width: 560px)" srcset="assets/en/cover-mobile.svg">
+    <img src="assets/en/social-preview.svg" width="100%" alt="Paper Writing Preferences. Two temperature histories end at 24 °C. The revision describes their opposite trends and drops an unsupported claim about accuracy.">
+  </picture>
+</a>
 
 **Paper Writing Preferences** is a Codex skill for writing research papers and theses in Traditional Chinese. Turn rough notes into a methods section with editable diagrams, equations and captions that use the same terms.
 
@@ -15,25 +20,23 @@
 Both changes can be calculated from the [two synthetic records](examples/evidence/observations.csv). A claim about accuracy would require predictions and a matched comparison. In the diagram below, the model receives the last reading and the two changes. Can you trace all three numbers back to the first series?
 
 <picture>
-  <source media="(max-width: 560px)" srcset="assets/gallery/02-overview-85mm.svg">
-  <img src="assets/gallery/02-overview-178mm.svg" width="100%" alt="The three readings 22, 23 and 24 split into the final value 24 and two changes of +1. Their concatenation is the model input.">
+  <source media="(max-width: 560px)" srcset="assets/en/02-overview-85mm.svg">
+  <img src="assets/en/02-overview-178mm.svg" width="100%" alt="The three readings 22, 23 and 24 split into the final value 24 and two changes of +1. Their concatenation is the model input.">
 </picture>
 
-[Single-column SVG](assets/gallery/02-overview-85mm.svg) · [Training vs. inference](assets/gallery/04-train-infer-178mm.svg) · [All eight diagrams in three widths](references/gallery.md)
+[Single-column SVG](assets/en/02-overview-85mm.svg) · [Training vs. inference](assets/en/04-train-infer-178mm.svg) · [All eight diagrams in Traditional Chinese](references/gallery.md)
 
 ## Install
 
-**Release ZIP.** Under **Releases → v1.0.0**, download `paper-writing-preferences-v1.0.0.zip`. Extract the `paper-writing-preferences` folder into `~/.agents/skills/`. Check that `SKILL.md` sits directly inside that folder. The release contains the original skill, examples and checks. This page and the [full walkthrough](examples/from-notes.md) were added on `main` after the tag.
+**Release ZIP.** Under [Releases → v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0), download `paper-writing-preferences-v1.0.0.zip`. Extract the `paper-writing-preferences` folder into `~/.agents/skills/`. Check that `SKILL.md` sits directly inside that folder. The release contains the original skill, examples and checks. The bilingual READMEs, English figures and [full walkthrough](examples/from-notes.md) are available on `main`.
 
-**Git installation.** For the latest docs, copy the repository URL from **Code** when prompted. Run in Bash or Zsh on macOS or Linux. Private repositories require Git access. If the skill is already installed, update that checkout instead of installing twice.
+**Git installation.** For the latest docs and figures, run this in Bash or Zsh on macOS or Linux. If the skill is already installed, update that checkout instead of installing twice.
 
 ```sh
 (
-  printf 'Git clone URL: '
-  read -r REPO_URL
   dest="$HOME/.agents/skills/paper-writing-preferences"
   mkdir -p "$HOME/.agents/skills" &&
-    git clone -- "$REPO_URL" "$dest" &&
+    git clone https://github.com/Edwarddev0723/paper-writing-preferences.git "$dest" &&
     python3 -B "$dest/scripts/verify_release.py"
 )
 ```
@@ -62,7 +65,14 @@ One valid revision is **「僅保留嚴格大於門檻的數值。」** A value 
 
 ## Draw a new figure
 
-Attach a method paragraph and adapt this prompt.
+In the temperature example, both stages use the same input. Only training uses the label *y* to compute the loss and update *w* and *b*.
+
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/en/04-train-infer-85mm.svg">
+  <img src="assets/en/04-train-infer-178mm.svg" width="100%" alt="Training uses the label y and prediction p to compute loss L. At inference, the model predicts p with w and b fixed.">
+</picture>
+
+To draw a similar figure for your own method, attach a paragraph and adapt this prompt.
 
 > $paper-writing-preferences Draw an editable 150 mm overview and an 85 mm detail of the merge. Keep input names consistent. Mark training-only signals and the parameters they update. Write a lead-in, a standalone caption and an explanation. Flag missing definitions outside the manuscript.
 

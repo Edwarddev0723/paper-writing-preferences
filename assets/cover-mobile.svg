@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="660" viewBox="0 0 620 660" role="img" aria-labelledby="title description" xml:lang="zh-Hant" font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" fill="#202B38">
+  <title id="title">Paper Writing Preferences · 論文寫作與架構圖</title>
+  <desc id="description">原創室溫示例。原稿宣稱預測更準，改寫只說明圖中可見的差異。甲由 22 升至 24 °C，乙由 26 降至 24 °C。兩例的變化方向相反。</desc>
+  <rect width="620" height="660" fill="#FFFFFF"/>
+  <g id="masthead">
+    <g transform="translate(28 22) scale(.8)" fill="none" stroke="#185A95" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 0H32L48 16V55H0Z M32 0V16H48"/>
+      <path d="M9 41L22 28L36 37"/>
+      <g fill="#185A95" stroke="none"><circle cx="9" cy="41" r="4"/><circle cx="22" cy="28" r="4"/><circle cx="36" cy="37" r="4"/></g>
+    </g>
+    <text x="87" y="56" font-size="39" font-weight="700" letter-spacing="-1.2">Paper Writing Preferences</text>
+    <path d="M26 85H594" stroke="#C6D0D9" stroke-width="2.3"/>
+  </g>
+  <g id="before">
+    <text x="26" y="133" font-size="29" font-weight="700" fill="#92400E">原稿</text>
+    <text x="120" y="133" font-size="32" fill="#455769">加入溫差後，預測更準確。</text>
+    <path d="M312 121H472" stroke="#92400E" stroke-width="3"/>
+    <text x="120" y="181" font-size="28" fill="#92400E">目前只有室溫讀值，尚無預測結果。</text>
+  </g>
+  <g id="two-histories" transform="translate(-620 36)">
+    <rect x="646" y="180" width="568" height="338" rx="14" fill="#EDF5FD"/>
+    <path d="M758 244L897 296.5L1036 349" fill="none" stroke="#455769" stroke-width="4" stroke-dasharray="12 8"/>
+    <path d="M758 454L897 401.5L1036 349" fill="none" stroke="#185A95" stroke-width="4"/>
+    <g fill="#455769">
+      <rect x="748" y="234" width="20" height="20"/><rect x="887" y="286.5" width="20" height="20"/>
+      <g font-size="26" font-weight="700"><text x="688" y="253">乙</text><text x="740" y="220">26</text><text x="881" y="272">25</text></g>
+    </g>
+    <g fill="#185A95">
+      <circle cx="758" cy="454" r="11"/><circle cx="897" cy="401.5" r="11"/>
+      <g font-size="26" font-weight="700"><text x="688" y="463">甲</text><text x="740" y="496">22</text><text x="881" y="443">23</text></g>
+    </g>
+    <circle cx="1036" cy="349" r="14" fill="#FFFFFF" stroke="#202B38" stroke-width="4"/>
+    <text x="1072" y="364" font-size="42" font-weight="700">24 °C</text>
+  </g>
+  <g id="after" font-weight="700">
+    <text x="26" y="596" font-size="29" fill="#185A95">改寫</text>
+    <text x="120" y="596" font-size="32">兩組的末次讀值均為 24 °C，</text>
+    <text x="120" y="638" font-size="32">先前的變化方向卻相反。</text>
+  </g>
+</svg>

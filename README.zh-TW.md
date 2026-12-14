@@ -1,6 +1,11 @@
 **[English](README.md)** · [安裝](#安裝) · [示範](examples/from-notes.md) · [圖庫](references/gallery.md) · [試評](evals/PILOT.md) · [MIT](LICENSE)
 
-[![Paper Writing Preferences 論文寫作與架構圖。兩組室溫最後同為 24 °C。原稿宣稱更準，修訂後指出兩組讀值的變化方向相反。](assets/social-preview.svg)](examples/from-notes.md)
+<a href="examples/from-notes.md">
+  <picture>
+    <source media="(max-width: 560px)" srcset="assets/cover-mobile.svg">
+    <img src="assets/social-preview.svg" width="100%" alt="Paper Writing Preferences 論文寫作與架構圖。兩組室溫最後同為 24 °C。原稿宣稱更準，修訂後指出兩組讀值的變化方向相反。">
+  </picture>
+</a>
 
 **Paper Writing Preferences** 是一套為繁體中文論文設計的 Codex Skill。從研究筆記起稿，讓讀者順著架構圖看懂方法，對照公式重算範例，再核對結論有哪些實驗支持。
 
@@ -23,17 +28,15 @@
 
 ## 安裝
 
-**使用穩定版。** 從 GitHub 的 **Releases → v1.0.0** 下載 `paper-writing-preferences-v1.0.0.zip`。將解壓縮後的 `paper-writing-preferences` 資料夾放入 `~/.agents/skills/`，確認下一層即為 `SKILL.md`。安裝包保留標籤當時的 Skill、圖庫及檢查工具。新版首頁與[完整改寫示範](examples/from-notes.md)另收錄在 `main`。
+**使用穩定版。** 從 GitHub 的 [Releases → v1.0.0](https://github.com/Edwarddev0723/paper-writing-preferences/releases/tag/v1.0.0) 下載 `paper-writing-preferences-v1.0.0.zip`。將解壓縮後的 `paper-writing-preferences` 資料夾放入 `~/.agents/skills/`，確認下一層即為 `SKILL.md`。安裝包保留標籤當時的 Skill、圖庫及檢查工具。中英文首頁、英文圖稿及[完整改寫示範](examples/from-notes.md)收錄在 `main`。
 
-**使用 Git 取得最新文件。** 在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令，看到提示後貼上 GitHub **Code** 的複製網址。私人專案需要存取權限。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
+**使用 Git 取得最新文件。** 在 macOS 或 Linux 的 Bash 或 Zsh 執行以下指令。已有同名 Skill 時，請直接更新既有安裝，避免重複載入。
 
 ```sh
 (
-  printf 'Git clone URL: '
-  read -r REPO_URL
   dest="$HOME/.agents/skills/paper-writing-preferences"
   mkdir -p "$HOME/.agents/skills" &&
-    git clone -- "$REPO_URL" "$dest" &&
+    git clone https://github.com/Edwarddev0723/paper-writing-preferences.git "$dest" &&
     python3 -B "$dest/scripts/verify_release.py"
 )
 ```
@@ -65,6 +68,13 @@ $paper-writing-preferences 請改成一句正式的論文文字，保留判定�
 八種圖稿各有 [85 mm](assets/gallery/02-overview-85mm.svg)、[150 mm](assets/gallery/02-overview-150mm.svg)、[178 mm](assets/gallery/02-overview-178mm.svg) 版本。單欄版重新排版，圖庫另附圖前導讀、圖說和後續解釋。
 
 ## 用自己的方法畫圖
+
+以室溫預測為例，訓練與推論使用相同的模型輸入。只有訓練階段會用標籤 *y* 計算損失，並更新參數 *w* 和 *b*。
+
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/gallery/04-train-infer-85mm.svg">
+  <img src="assets/gallery/04-train-infer-178mm.svg" width="100%" alt="訓練時由標籤 y 和預測機率 p 計算損失 L。推論時固定 w 和 b，輸出預測機率 p。">
+</picture>
 
 附上已確認的方法段和欄寬，再指定要解釋的差異。例如下列指示可用於新圖。
 
